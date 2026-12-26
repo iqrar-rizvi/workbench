@@ -31,7 +31,7 @@ Apps are addressed by hash (`#/rubric-calculator`), so GitHub Pages needs no ser
 
 Four pieces of writing, each needed by certain readers: the release note (customers), the KB article update (customers or support), the support macro (support) and the training note (support or operations). The type of change is found from the summary's words, first match wins: removal, then fix, then new feature, then plain change, so a removal is never read as a fix. A piece that is not needed is listed under Skip with the reason. An empty summary or no one picked gives no checklist. The rules are plain functions in `logic.mjs`, so the same input always gives the same answer.
 
-The checklist also builds a plain text prompt (`prompt` in `logic.mjs`) that lists the release summary, who is affected and only the pieces that are needed, and tells the reader of the prompt to use only those facts. The Copy Gemini Prompt button copies it to the clipboard. The app makes no network request: you paste the prompt into Gemini yourself. The decision of what to write stays rule based.
+The checklist also builds a plain text prompt (`prompt` in `logic.mjs`) that lists the release summary, who is affected and only the pieces that are needed, and tells the reader of the prompt to use only those facts. The Copy Prompt button copies it to the clipboard. A collapsed Preview prompt panel under the copy buttons shows the same text, so you can read it before you paste it; it stays open between edits and is hidden when there is no checklist. The app makes no network request: you paste the prompt into Gemini yourself. The decision of what to write stays rule based.
 
 ## Parked Apps
 

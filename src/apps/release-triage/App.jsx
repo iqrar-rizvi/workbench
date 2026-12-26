@@ -6,6 +6,7 @@ export default function Triage() {
   const [s, setS] = useStored('triage.draft', { ...EXAMPLES[0], at: 0 });
   const [copied, copy] = useCopy();
   const [lit, setLit] = useState('');
+  const [peek, setPeek] = useState(false);
   const [done, setDone] = useState({});
   const [undo, keep, drop] = useUndo();
   const timer = useRef();
@@ -51,9 +52,16 @@ export default function Triage() {
           </div>
           <div className="copystrip" role="group" aria-label="Copy">
             <button type="button" className="btn dark small copybtn" disabled={r.state !== 'ready'} onClick={() => press('md', r.markdown)}>{lit === 'md' ? 'Copied ✓' : 'Copy Markdown'}</button>
-            {r.state === 'ready' && <button type="button" className="btn ghost small copybtn" onClick={() => press('gem', r.prompt)}>{lit === 'gem' ? 'Copied ✓' : 'Copy Gemini Prompt'}</button>}
+            {r.state === 'ready' && <button type="button" className="btn ghost small copybtn" onClick={() => press('gem', r.prompt)}>{lit === 'gem' ? 'Copied ✓' : 'Copy Prompt'}</button>}
             <p className="copynote" data-testid="copy-note">Only copies text. Nothing is sent anywhere.</p>
           </div>
+          {r.state === 'ready' && (
+            <details className="promptview" data-testid="prompt-preview" open={peek} onToggle={(e) => setPeek(e.currentTarget.open)}>
+              <summary>Preview prompt</summary>
+              <p className="hint">This is exactly what Copy Prompt copies. Paste it into an AI tool yourself; this page sends nothing.</p>
+              <pre tabIndex={0} role="region" aria-label="Prompt text">{r.prompt}</pre>
+            </details>
+          )}
           {r.state === 'empty' && <p className="hint" data-testid="triage-status">Write a release summary to see what it needs.</p>}
           {r.state === 'no-audience' && <p className="hint" data-testid="triage-status">Select at least one affected group to build your checklist.</p>}
           {r.state === 'ready' && (

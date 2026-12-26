@@ -84,7 +84,7 @@ test('one Copy Markdown button copies the checklist, and the work stays after a 
   const got = await page.evaluate(() => navigator.clipboard.readText()).catch(() => null);
   if (got) expect(got).toContain('Type: Removal');
 });
-test('the Gemini prompt holds the summary, who is affected, and only the pieces that are needed', () => {
+test('the prompt holds the summary, who is affected, and only the pieces that are needed', () => {
   const r = triage('Fixed a bug where filters were lost.', ['support']);
   expect(r.prompt).toContain('Release summary: Fixed a bug where filters were lost.');
   expect(r.prompt).toContain('Who is affected: Support');
@@ -94,12 +94,12 @@ test('the Gemini prompt holds the summary, who is affected, and only the pieces 
   expect(r.prompt).toContain('instead of guessing');
   expect(triage('', ['support']).prompt).toBeUndefined();
 });
-test('Copy Gemini Prompt copies text, shows only when there is a checklist, and sends nothing out', async ({ page, context }) => {
+test('Copy Prompt copies text, shows only when there is a checklist, and sends nothing out', async ({ page, context }) => {
   const out = [];
   page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) out.push(r.url()); });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   await page.goto('./#/release-triage');
-  const btn = page.getByRole('button', { name: 'Copy Gemini Prompt' });
+  const btn = page.getByRole('button', { name: 'Copy Prompt' });
   await expect(btn).toBeVisible();
   await expect(page.getByTestId('copy-note')).toHaveText('Only copies text. Nothing is sent anywhere.');
   await btn.click();
@@ -109,6 +109,38 @@ test('Copy Gemini Prompt copies text, shows only when there is a checklist, and 
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(btn).toHaveCount(0);
   expect(out).toEqual([]);
+});
+test('Preview prompt starts closed, shows exactly the text Copy Prompt copies, and follows the summary', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  const view = page.getByTestId('prompt-preview');
+  const text = view.getByLabel('Prompt text');
+  await expect(view).toBeVisible();
+  await expect(view).not.toHaveAttribute('open', /.*/);
+  await expect(text).toBeHidden();
+  await view.getByText('Preview prompt').click();
+  await expect(text).toBeVisible();
+  const summary = 'Fixed a bug where saved filters were lost after signing out.';
+  await page.getByLabel('Release summary').fill(summary);
+  const want = triage(summary, EXAMPLES[0].audiences).prompt;
+  await expect(page.getByLabel('Release summary')).toHaveValue(summary);
+  await expect(text).toContainText(summary);
+  expect(await text.textContent()).toBe(want);
+  await page.getByLabel('Release summary').fill('');
+  await expect(view, 'hidden with no summary').toHaveCount(0);
+  await page.getByLabel('Release summary').fill(summary);
+  await expect(text, 'still open after the empty state').toBeVisible();
+  const on = page.locator('.pill-toggle input:checked');
+  while (await on.count()) await on.first().uncheck({ force: true });
+  await expect(view, 'hidden with nobody selected').toHaveCount(0);
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(view).toHaveCount(0);
+});
+test('the preview holds the same text as the rules build for the shown example', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  const ex = EXAMPLES[0];
+  const view = page.getByTestId('prompt-preview');
+  await view.getByText('Preview prompt').click();
+  expect(await view.getByLabel('Prompt text').textContent()).toBe(triage(ex.summary, ex.audiences).prompt);
 });
 test('needed pieces come first with real boxes, and skipped pieces sit below with no box', async ({ page }) => {
   await page.goto('./#/release-triage');
@@ -151,10 +183,10 @@ test('both copy buttons show Copied for a moment, then go back', async ({ page, 
   await expect(done, 'still showing before 1.5 seconds').toHaveCount(1);
   await page.clock.runFor(600);
   await expect(page.getByRole('button', { name: 'Copy Markdown' })).toBeVisible();
-  await page.getByRole('button', { name: 'Copy Gemini Prompt' }).click();
+  await page.getByRole('button', { name: 'Copy Prompt' }).click();
   await expect(page.getByRole('button', { name: 'Copied ✓' })).toHaveCount(1);
   await page.clock.runFor(1600);
-  await expect(page.getByRole('button', { name: 'Copy Gemini Prompt' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copy Prompt' })).toBeVisible();
 });
 test('one h1, the Claude note, no sideways scroll at 390px, and nothing is sent out', async ({ page }) => {
   const out = [];
@@ -197,7 +229,7 @@ test('two panes split about 41 and 59 with one hairline between, one copy strip,
   expect(Math.abs(a.h - b.h)).toBeLessThan(1);
   expect(parseFloat(await page.locator('.pane.out').evaluate((e) => getComputedStyle(e).borderLeftWidth))).toBeGreaterThan(0.5);
   expect(await page.locator('.pane.in').evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');
-  const strip = await box('.copystrip'), md = await page.getByRole('button', { name: 'Copy Markdown' }).boundingBox(), gem = await page.getByRole('button', { name: 'Copy Gemini Prompt' }).boundingBox();
+  const strip = await box('.copystrip'), md = await page.getByRole('button', { name: 'Copy Markdown' }).boundingBox(), gem = await page.getByRole('button', { name: 'Copy Prompt' }).boundingBox();
   expect(Math.abs(md.y - gem.y), 'both copy buttons sit in one strip').toBeLessThan(2);
   expect(md.y).toBeGreaterThan(strip.y);
   expect(gem.y + gem.height).toBeLessThan(strip.y + strip.h);
@@ -234,8 +266,8 @@ test('Who is affected are toggle pills, each checklist row has a Needed or Skipp
   await expect(pill).toBeChecked();
   expect(await page.locator('.pill-toggle span').first().evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThan(20);
   await expect(page.locator('.tri .status.need').first()).toHaveText('Needed');
-  await expect(page.locator('.copystrip').getByRole('button')).toHaveText(['Copy Markdown', 'Copy Gemini Prompt']);
-  await page.getByRole('button', { name: 'Copy Gemini Prompt' }).click();
+  await expect(page.locator('.copystrip').getByRole('button')).toHaveText(['Copy Markdown', 'Copy Prompt']);
+  await page.getByRole('button', { name: 'Copy Prompt' }).click();
   await expect(page.getByRole('button', { name: 'Copied ✓' })).toBeVisible();
   const skipped = page.locator('.skipped .status.skip');
   if (await skipped.count()) await expect(skipped.first()).toHaveText('Skipped');
