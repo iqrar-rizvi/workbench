@@ -10,7 +10,7 @@ Built with Claude (an AI assistant) and reviewed by me.
 
 ## Start here
 
-- **What it is:** Small browser tools for training, enablement and testing work, such as a release gate and a triage brief.
+- **What it is:** Small browser tools for training, enablement and testing work, such as a release gate, a triage brief and a test plan from release notes.
 - **Open first:** [the live apps](https://iqrar-rizvi.github.io/workbench/)
 - **Run it:** `npm ci && npm run dev`
 
@@ -20,10 +20,11 @@ Built with Claude (an AI assistant) and reviewed by me.
 |---|---|
 | Release Triage | Paste a release summary, pick who is affected, and get a checklist of the release note, KB update, support macro and training note it needs, with Copy Markdown and a prompt to paste into Gemini |
 | Release Gate | Load real Playwright JSON or JUnit XML results (or type them) and get a GO or NO-GO verdict, the reasons it is blocked, and a saved record of who decided and why, with an override reason when a NO-GO ships; the limits for failed and flaky tests are a policy you can change |
+| Release Test Plan | Paste release notes and get a regression checklist: each change is matched to an area by keywords you can edit, given checks for its kind of change (new, change, fix or removal), and anything that matches no area is listed for a person; Copy Markdown or download it as a .md file |
 
-Release Triage and Release Gate are plain, deterministic tools, not AI: the same input always gives the same answer. The type of a change (fix, new feature, removal) is read from the opening verb of the summary; a second clause that removes something makes it a removal. With no opening verb, keywords decide, and a removal word wins over a fix or a new feature. Release Triage only builds a prompt to paste into Gemini; nothing is sent anywhere, and no AI is called. Release Gate can read real result files: Playwright JSON and JUnit XML, one file for each check, or pasted text. They are read in the browser and never uploaded. Release Triage is still typed by hand.
+Release Triage, Release Gate and Release Test Plan are plain, deterministic tools, not AI: the same input always gives the same answer. The type of a change (fix, new feature, removal) is read from the opening verb of the summary; a second clause that removes something makes it a removal. With no opening verb, keywords decide, and a removal word wins over a fix or a new feature. Release Triage only builds a prompt to paste into Gemini; nothing is sent anywhere, and no AI is called. Release Gate can read real result files: Playwright JSON and JUnit XML, one file for each check, or pasted text. They are read in the browser and never uploaded. Release Triage is still typed by hand.
 
-Release Triage and Release Gate open with a worked example, with Clear and Try Another Example beside it. The first three apps (Rubric Calculator, Release-to-KB Issue Previewer, Bug Ticket Completeness Checker) are parked: their code, tests and pictures are kept in [archive/](archive/), and their old links show a calm "Parked for now" page.
+Release Triage, Release Gate and Release Test Plan open with a worked example, with Clear and Try Another Example beside it. The first three apps (Rubric Calculator, Release-to-KB Issue Previewer, Bug Ticket Completeness Checker) are parked: their code, tests and pictures are kept in [archive/](archive/), and their old links show a calm "Parked for now" page.
 
 ## Run It
 
