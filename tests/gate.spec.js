@@ -336,6 +336,13 @@ test.describe("real results, the decision and the history", () => {
   test.use({ reducedMotion: "reduce" });
   const pwJson = (...statuses) => JSON.stringify({ suites: [{ title: 'a.spec.ts', specs: statuses.map((status, i) => ({ title: `t${i}`, tests: [{ status }] })) }] });
   const captureCopy = (page) => page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } }, configurable: true }); });
+  // A click sent while the page is still scrolling can be lost in Firefox, so wait until it is still.
+  const stillPage = (page) => page.waitForFunction(() => new Promise((done) => {
+    let last = window.scrollY, still = 0;
+    const tick = () => { still = window.scrollY === last ? still + 1 : 0; last = window.scrollY; still >= 5 ? done(true) : requestAnimationFrame(tick); };
+    tick();
+  }));
+  const clickSave = async (page) => { const b = page.getByTestId('save-decision'); await b.scrollIntoViewIfNeeded(); await stillPage(page); await b.click(); };
   const file = (name, text) => ({ name, mimeType: name.endsWith('.xml') ? 'text/xml' : 'application/json', buffer: Buffer.from(text) });
 
   test('Use Real Sample Results fills smoke and contract from two real files and says where each number came from', async ({ page }) => {
@@ -406,13 +413,13 @@ test.describe("real results, the decision and the history", () => {
     await page.getByLabel('API contract check').selectOption('fail');
     await page.getByRole('radio', { name: 'Ship' }).check();
     await expect(page.getByTestId('override-note')).toBeVisible();
-    await page.getByTestId('save-decision').click();
+    await clickSave(page);
     await expect(page.getByTestId('decision-error')).toContainText('name of the person');
     await page.getByLabel('Decided by').fill('Dana Lee');
-    await page.getByTestId('save-decision').click();
+    await clickSave(page);
     await expect(page.getByTestId('decision-error')).toContainText('needs a reason of at least 10 characters');
     await page.getByLabel(/Why ship against a NO-GO/).fill('Contract change is behind a flag, fix ships Monday');
-    await page.getByTestId('save-decision').click();
+    await clickSave(page);
     await expect(page.getByTestId('decision-saved')).toBeVisible();
     const rec = page.getByTestId('record').first();
     await expect(rec).toHaveAttribute('data-override', 'true');
@@ -429,7 +436,7 @@ test.describe("real results, the decision and the history", () => {
     await expect(page.getByTestId('hist-empty')).toBeVisible();
     await page.getByLabel('Decided by').fill('Sam Ortiz');
     await page.getByRole('radio', { name: 'Hold' }).check();
-    await page.getByTestId('save-decision').click();
+    await clickSave(page);
     await expect(page.getByTestId('record')).toHaveCount(1);
     await expect(page.getByTestId('record').first()).toHaveAttribute('data-override', 'false');
     await page.getByRole('button', { name: 'Copy Markdown' }).last().click();
@@ -451,7 +458,7 @@ test.describe("real results, the decision and the history", () => {
     await page.getByRole('button', { name: 'Use Real Sample Results' }).click();
     await page.getByLabel('Decided by').fill('Sam Ortiz');
     await page.getByRole('radio', { name: 'Ship' }).check();
-    await page.getByTestId('save-decision').click();
+    await clickSave(page);
     await page.getByRole('button', { name: 'Copy Markdown' }).last().click();
     await expect.poll(() => page.evaluate(() => window.__copied)).toBeTruthy();
     const md = await page.evaluate(() => window.__copied);
@@ -468,7 +475,7 @@ test.describe("real results, the decision and the history", () => {
       await page.getByRole('radio', { name: 'Ship' }).check();
       await page.getByLabel('Decided by').fill('Dana Lee');
       await page.getByLabel(/Why ship against a NO-GO/).fill('Behind a flag; fix ships Monday');
-      await page.getByTestId('save-decision').click();
+      await clickSave(page);
       await page.locator('.paste summary').first().click();
       const results = await new AxeBuilder({ page }).analyze();
       expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact))).toEqual([]);
@@ -477,12 +484,12 @@ test.describe("real results, the decision and the history", () => {
 
   test('the "Saved" message and an old error go away when the results or the decision change', async ({ page }) => {
     await page.goto('./#/release-gate');
-    await page.getByTestId('save-decision').click();
+    await clickSave(page);
     await expect(page.getByTestId('decision-error')).toBeVisible();
     await page.getByLabel('Decided by').fill('Dana Lee');
     await expect(page.getByTestId('decision-error')).toHaveCount(0);
     await page.getByRole('radio', { name: 'Ship' }).check();
-    await page.getByTestId('save-decision').click();
+    await clickSave(page);
     await expect(page.getByTestId('decision-saved')).toBeVisible();
     await page.getByLabel('API contract check').selectOption('fail');
     await expect(page.getByTestId('decision-saved')).toHaveCount(0);
@@ -496,15 +503,9 @@ test.describe("real results, the decision and the history", () => {
     await expect(page.getByTestId('gate-sources')).toContainText('Performance: perf.json');
     await page.getByLabel('Decided by').fill('Dana Lee');
     await page.getByRole('radio', { name: 'Ship' }).check();
-    // Let the page finish moving before the double click: a click sent while
-    // the page is still scrolling can be lost in Firefox.
     const save = page.getByTestId('save-decision');
     await save.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => new Promise((done) => {
-      let last = window.scrollY, still = 0;
-      const tick = () => { still = window.scrollY === last ? still + 1 : 0; last = window.scrollY; still >= 5 ? done(true) : requestAnimationFrame(tick); };
-      tick();
-    }));
+    await stillPage(page);
     await save.dblclick();
     await expect(page.getByTestId('record')).toHaveCount(1);
   });
