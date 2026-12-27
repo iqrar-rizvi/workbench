@@ -1,0 +1,348 @@
+{
+ "stats": {
+  "expected": 17,
+  "skipped": 0,
+  "unexpected": 0,
+  "flaky": 0,
+  "duration": 32175
+ },
+ "suites": [
+  {
+   "title": "slo.spec.ts",
+   "file": "slo.spec.ts",
+   "specs": [],
+   "suites": [
+    {
+     "title": "reading the log",
+     "file": "slo.spec.ts",
+     "specs": [
+      {
+       "title": "SLO-01 each line is three requests; a header, a blank line and a line with no status are skipped; a 5xx or no answer (status 0) is bad and a 4xx is not @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 24,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 19,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-02 the budget is the whole number of bad requests a window may hold: 5 for 99.5% of 1,000, 1 for 99.9%, 0 for a window too small to allow one @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 30,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 16,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-03 the check refuses an impossible target or window, saying which @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 37,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 35,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "the budget",
+     "file": "slo.spec.ts",
+     "specs": [
+      {
+       "title": "SLO-04 exactly 5 bad requests in 1,000 keeps the budget and the 6th spends it @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 44,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 30,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-05 a 4xx never spends the budget: 1,000 requests the client got wrong leave it whole @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 51,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 5,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-06 the window slides: 6 bad requests spend the budget while they are in the last 1,000, and it is whole again once they have moved out @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 57,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 7,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-07 a log shorter than the window is judged as one window, with a budget to fit it @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 66,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 3,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-08 the burn rate is the worst window's share of bad requests divided by the share the SLO allows @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 72,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 9,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "the game day of 2026-12-26",
+     "file": "slo.spec.ts",
+     "specs": [
+      {
+       "title": "SLO-09 the real 47-second outage spends the 99.5% budget at 22.8 times the allowed rate, from the first 503 to well after the restore @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 80,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 17,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-10 the target decides: 99.9% is spent by the first failed check, 90% by this outage too (114 is over 100), 85% never @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 92,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 27,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-11 the budget comes back once the outage is more than a window behind: the same log with enough healthy traffic after it @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 99,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 11,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "the command",
+     "file": "slo.spec.ts",
+     "specs": [
+      {
+       "title": "SLO-12 it exits 1 and says ERROR BUDGET SPENT on a log that spent it, and 0 with a good log @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 110,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 653,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-13 --final-only judges only the last window: a log that has recovered passes, an outage still in the last window fails @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 120,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 826,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-14 an unknown option, a missing file and a bad number are refused with a message, not run on a guess @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 130,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 1358,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-15 a log with no requests in it fails instead of reporting an intact budget; --target=0.99 is read like --target 0.99 @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 138,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 640,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-16 a log shorter than the window is judged by the budget it prints: 100 requests allow 0 bad at 99.5%, and the report says the window is 100 @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 150,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 8,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "SLO-17 it reads what the game day writes: the traffic line the harness logs parses into three requests @regression",
+       "ok": true,
+       "file": "slo.spec.ts",
+       "line": 159,
+       "tests": [
+        {
+         "status": "expected",
+         "results": [
+          {
+           "status": "passed",
+           "duration": 44,
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

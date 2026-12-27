@@ -329,3 +329,183 @@ test('Undo is announced, and an odd saved example number is repaired', async ({ 
   await expect(page.getByLabel('Release version')).not.toHaveValue('');
   await expect(page.locator('.sr-only[role=status]').filter({ hasText: 'Undo is available' })).toHaveCount(1);
 });
+
+// ---- real CI results, the decision and the history (A609) ----
+// Reduced motion: the page scrolls smoothly, and in Firefox a click on a button far down the page can land before the scroll ends. Found 2026-12-27 (Save Decision clicks were lost about 1 run in 30).
+test.describe("real results, the decision and the history", () => {
+  test.use({ reducedMotion: "reduce" });
+  const pwJson = (...statuses) => JSON.stringify({ suites: [{ title: 'a.spec.ts', specs: statuses.map((status, i) => ({ title: `t${i}`, tests: [{ status }] })) }] });
+  const captureCopy = (page) => page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } }, configurable: true }); });
+  const file = (name, text) => ({ name, mimeType: name.endsWith('.xml') ? 'text/xml' : 'application/json', buffer: Buffer.from(text) });
+
+  test('Use Real Sample Results fills smoke and contract from two real files and says where each number came from', async ({ page }) => {
+    await page.goto('./#/release-gate');
+    await page.getByRole('button', { name: 'Use Real Sample Results' }).click();
+    await expect(page.getByLabel('Release version')).toHaveValue('practice-api sample');
+    await expect(page.getByLabel('Tests run')).toHaveValue('17');
+    await expect(page.getByLabel('Failed', { exact: true })).toHaveValue('0');
+    await expect(page.getByTestId('note-smoke')).toContainText('playwright-smoke.json: Playwright JSON: 17 run, 0 failed, 0 passed only on retry');
+    await expect(page.getByTestId('note-contract')).toContainText('junit-contract.xml: JUnit XML: 21 run, 0 failed');
+    await expect(page.getByLabel('API contract check')).toHaveValue('pass');
+    await expect(page.getByTestId('gate-sources')).toContainText('Smoke tests: playwright-smoke.json; API contract: junit-contract.xml');
+  });
+
+  test('loading a Playwright JSON file with a failure turns the verdict to NO-GO and names the file', async ({ page }) => {
+    await page.goto('./#/release-gate');
+    await page.getByTestId('file-smoke').setInputFiles(file('run.json', pwJson('expected', 'expected', 'expected', 'unexpected', 'flaky')));
+    await expect(page.getByLabel('Tests run')).toHaveValue('5');
+    await expect(page.getByLabel('Failed', { exact: true })).toHaveValue('1');
+    await expect(page.getByLabel('Passed only on retry', { exact: true })).toHaveValue('1');
+    await expect(page.getByTestId('gate-verdict')).toContainText('NO-GO');
+    await expect(page.getByTestId('gate-blocking')).toContainText('Smoke tests: 1 test failed, 0 allowed.');
+    await expect(page.getByTestId('note-smoke')).toContainText('run.json');
+  });
+
+  test('a JUnit file for smoke leaves passed-on-retry blank and says it has no retry information', async ({ page }) => {
+    await page.goto('./#/release-gate');
+    await page.getByTestId('file-smoke').setInputFiles(file('r.xml', '<testsuite><testcase name="a"/><testcase name="b"/></testsuite>'));
+    await expect(page.getByLabel('Tests run')).toHaveValue('2');
+    await expect(page.getByLabel('Passed only on retry', { exact: true })).toHaveValue('');
+    await expect(page.getByTestId('note-smoke')).toContainText('JUnit has no retry information');
+  });
+
+  test('contract and performance read a pass or a fail from a file, and a file that fails them blocks the release', async ({ page }) => {
+    await page.goto('./#/release-gate');
+    await page.getByTestId('file-contract').setInputFiles(file('contract.xml', '<testsuite><testcase name="a"><failure message="x"/></testcase></testsuite>'));
+    await page.getByTestId('file-perf').setInputFiles(file('perf.json', pwJson('expected')));
+    await expect(page.getByLabel('API contract check')).toHaveValue('fail');
+    await expect(page.getByLabel('Performance run')).toHaveValue('pass');
+    await expect(page.getByTestId('gate-blocking')).toContainText('API contract: the check reported a failure.');
+  });
+
+  test('pasted results are read the same way, and a bad paste or file shows a plain error and changes nothing', async ({ page }) => {
+    await page.goto('./#/release-gate');
+    await page.getByRole('group').filter({ hasText: 'Smoke tests' }).getByText('Paste results instead').click();
+    await page.locator('#paste-smoke').fill(pwJson('expected', 'expected'));
+    await page.getByTestId('paste-go-smoke').click();
+    await expect(page.getByLabel('Tests run')).toHaveValue('2');
+    await expect(page.getByTestId('note-smoke')).toContainText('pasted text');
+    await page.locator('#paste-smoke').fill('this is not a result');
+    await page.getByTestId('paste-go-smoke').click();
+    await expect(page.getByTestId('error-smoke')).toContainText('not a Playwright JSON or JUnit XML');
+    await expect(page.getByLabel('Tests run')).toHaveValue('2');
+    await page.getByTestId('file-contract').setInputFiles(file('cut.json', '{"suites": ['));
+    await expect(page.getByTestId('error-contract')).toContainText('not valid JSON');
+  });
+
+  test('a number changed by hand after loading is marked as changed by hand', async ({ page }) => {
+    await page.goto('./#/release-gate');
+    await page.getByTestId('file-smoke').setInputFiles(file('run.json', pwJson('expected', 'expected')));
+    await expect(page.getByTestId('gate-sources')).not.toContainText('changed by hand');
+    await page.getByLabel('Failed', { exact: true }).fill('1');
+    await expect(page.getByTestId('gate-sources')).toContainText('Smoke tests: run.json (changed by hand)');
+  });
+
+  test('shipping against a NO-GO needs a name and a reason, then it is saved as an override and survives a reload', async ({ page }) => {
+    await page.goto('./#/release-gate');
+    await page.getByLabel('API contract check').selectOption('fail');
+    await page.getByRole('radio', { name: 'Ship' }).check();
+    await expect(page.getByTestId('override-note')).toBeVisible();
+    await page.getByTestId('save-decision').click();
+    await expect(page.getByTestId('decision-error')).toContainText('name of the person');
+    await page.getByLabel('Decided by').fill('Dana Lee');
+    await page.getByTestId('save-decision').click();
+    await expect(page.getByTestId('decision-error')).toContainText('needs a reason of at least 10 characters');
+    await page.getByLabel(/Why ship against a NO-GO/).fill('Contract change is behind a flag, fix ships Monday');
+    await page.getByTestId('save-decision').click();
+    await expect(page.getByTestId('decision-saved')).toBeVisible();
+    const rec = page.getByTestId('record').first();
+    await expect(rec).toHaveAttribute('data-override', 'true');
+    await expect(rec).toContainText('SHIP');
+    await expect(rec).toContainText('gate said NO-GO');
+    await expect(rec).toContainText('Override: Contract change is behind a flag, fix ships Monday');
+    await page.reload();
+    await expect(page.getByTestId('record')).toHaveCount(1);
+  });
+
+  test('holding needs no reason; a record can be copied as Markdown, downloaded, and deleted', async ({ page }) => {
+    await captureCopy(page);
+    await page.goto('./#/release-gate');
+    await expect(page.getByTestId('hist-empty')).toBeVisible();
+    await page.getByLabel('Decided by').fill('Sam Ortiz');
+    await page.getByRole('radio', { name: 'Hold' }).check();
+    await page.getByTestId('save-decision').click();
+    await expect(page.getByTestId('record')).toHaveCount(1);
+    await expect(page.getByTestId('record').first()).toHaveAttribute('data-override', 'false');
+    await page.getByRole('button', { name: 'Copy Markdown' }).last().click();
+    await expect.poll(() => page.evaluate(() => window.__copied)).toBeTruthy();
+    const md = await page.evaluate(() => window.__copied);
+    expect(md).toContain('## Release decision for 2.3.0: HOLD');
+    expect(md).toContain('Decided by **Sam Ortiz**');
+    expect(md).toContain('All results were typed by hand.');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download .md' }).click()]);
+    expect(dl.suggestedFilename()).toMatch(/^release-decision-\d{4}-\d{2}-\d{2}-2\.3\.0\.md$/);
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByTestId('record')).toHaveCount(0);
+    await expect(page.getByTestId('hist-empty')).toBeVisible();
+  });
+
+  test('the record names the files the results came from', async ({ page }) => {
+    await captureCopy(page);
+    await page.goto('./#/release-gate');
+    await page.getByRole('button', { name: 'Use Real Sample Results' }).click();
+    await page.getByLabel('Decided by').fill('Sam Ortiz');
+    await page.getByRole('radio', { name: 'Ship' }).check();
+    await page.getByTestId('save-decision').click();
+    await page.getByRole('button', { name: 'Copy Markdown' }).last().click();
+    await expect.poll(() => page.evaluate(() => window.__copied)).toBeTruthy();
+    const md = await page.evaluate(() => window.__copied);
+    expect(md).toContain('- Smoke tests: playwright-smoke.json (Playwright JSON)');
+    expect(md).toContain('- API contract: junit-contract.xml (JUnit XML)');
+  });
+
+  for (const scheme of ['light', 'dark']) {
+    test(`the load controls, the decision and the history have no serious accessibility problems (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto('./#/release-gate');
+      await page.getByRole('button', { name: 'Use Real Sample Results' }).click();
+      await page.getByLabel('API contract check').selectOption('fail');
+      await page.getByRole('radio', { name: 'Ship' }).check();
+      await page.getByLabel('Decided by').fill('Dana Lee');
+      await page.getByLabel(/Why ship against a NO-GO/).fill('Behind a flag; fix ships Monday');
+      await page.getByTestId('save-decision').click();
+      await page.locator('.paste summary').first().click();
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact))).toEqual([]);
+    });
+  }
+
+  test('the "Saved" message and an old error go away when the results or the decision change', async ({ page }) => {
+    await page.goto('./#/release-gate');
+    await page.getByTestId('save-decision').click();
+    await expect(page.getByTestId('decision-error')).toBeVisible();
+    await page.getByLabel('Decided by').fill('Dana Lee');
+    await expect(page.getByTestId('decision-error')).toHaveCount(0);
+    await page.getByRole('radio', { name: 'Ship' }).check();
+    await page.getByTestId('save-decision').click();
+    await expect(page.getByTestId('decision-saved')).toBeVisible();
+    await page.getByLabel('API contract check').selectOption('fail');
+    await expect(page.getByTestId('decision-saved')).toHaveCount(0);
+  });
+
+  test('a performance file stays loaded when the sample results are used, and the sample does not stack a second record on a double click', async ({ page }) => {
+    await page.goto('./#/release-gate');
+    await page.getByTestId('file-perf').setInputFiles(file('perf.json', pwJson('expected')));
+    await page.getByRole('button', { name: 'Use Real Sample Results' }).click();
+    await expect(page.getByTestId('note-perf')).toContainText('perf.json');
+    await expect(page.getByTestId('gate-sources')).toContainText('Performance: perf.json');
+    await page.getByLabel('Decided by').fill('Dana Lee');
+    await page.getByRole('radio', { name: 'Ship' }).check();
+    // Let the page finish moving before the double click: a click sent while
+    // the page is still scrolling can be lost in Firefox.
+    const save = page.getByTestId('save-decision');
+    await save.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => new Promise((done) => {
+      let last = window.scrollY, still = 0;
+      const tick = () => { still = window.scrollY === last ? still + 1 : 0; last = window.scrollY; still >= 5 ? done(true) : requestAnimationFrame(tick); };
+      tick();
+    }));
+    await save.dblclick();
+    await expect(page.getByTestId('record')).toHaveCount(1);
+  });
+});
