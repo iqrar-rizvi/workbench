@@ -8,16 +8,23 @@ Small tools that go with my training, enablement and testing work, built to feel
 
 Built with Claude (an AI assistant) and reviewed by me.
 
+## Start here
+
+- **What it is:** Small browser tools for training, enablement and testing work, such as a release gate and a triage brief.
+- **Open first:** [the live apps](https://iqrar-rizvi.github.io/workbench/)
+- **Run it:** `npm ci && npm run dev`
+
 ## The Apps
 
 | App | What it does |
 |---|---|
 | Release Triage | Paste a release summary, pick who is affected, and get a checklist of the release note, KB update, support macro and training note it needs, with Copy Markdown and a prompt to paste into Gemini |
 | Release Gate | Enter smoke test, API contract and performance results and get a GO or NO-GO verdict, the reasons it is blocked, and a Markdown report; the limits for failed and flaky tests are a policy you can change |
+| Applecroft Data Checks | A link to a separate page for a made-up HVAC company: five seeded data faults, the checks that catch them, and five role views |
 
-Both are plain, deterministic tools, not AI: the same input always gives the same answer. The type of a change (fix, new feature, removal) is read from the opening verb of the summary; a second clause that removes something makes it a removal. With no opening verb, keywords decide, and a removal word wins over a fix or a new feature. Release Triage only builds a prompt to paste into Gemini; nothing is sent anywhere, and no AI is called. Every input is typed by hand: neither tool reads real test or CI results yet.
+Release Triage and Release Gate are plain, deterministic tools, not AI: the same input always gives the same answer. The type of a change (fix, new feature, removal) is read from the opening verb of the summary; a second clause that removes something makes it a removal. With no opening verb, keywords decide, and a removal word wins over a fix or a new feature. Release Triage only builds a prompt to paste into Gemini; nothing is sent anywhere, and no AI is called. Every input is typed by hand: neither tool reads real test or CI results yet.
 
-Each opens with a worked example, with Clear and Try Another Example beside it. The first three apps (Rubric Calculator, Release-to-KB Issue Previewer, Bug Ticket Completeness Checker) are parked: their code, tests and pictures are kept in [archive/](archive/), and their old links show a calm "Parked for now" page.
+Release Triage and Release Gate open with a worked example, with Clear and Try Another Example beside it. The first three apps (Rubric Calculator, Release-to-KB Issue Previewer, Bug Ticket Completeness Checker) are parked: their code, tests and pictures are kept in [archive/](archive/), and their old links show a calm "Parked for now" page.
 
 ## Run It
 
