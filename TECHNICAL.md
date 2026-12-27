@@ -54,6 +54,21 @@ The tests cover the hub with no parked app or broken link, each parked route and
 
 Release Gate says it follows the rules of the release-gate package of the QA automation platform. That is checked, not just claimed: [tests/contract/gate-cases.json](tests/contract/gate-cases.json) holds 18 cases (results, limits, decision, and which checks block) shared with the package. [tests/contract.spec.js](tests/contract.spec.js) runs each one through `gate()`, and the package runs the same file through its real `decide()` and adapters. `npm run check:contract` (and CI) fetches the package's copy from its main branch and fails if this one differs, so a rule changed on either side is caught on the other. A network problem (or a reply that is not the file) prints a warning and passes; a missing or different file fails. Because it always follows the platform's current main branch, Workbench CI can go red after a platform change with nothing changed here: copy the file over, then check the rules. The platform file is the source of truth: change it there first, then copy it here. The blank policy boxes mean the usual policy (none failed, one passed only on retry), which the contract test checks against the file; the package's code default allows no flaky tests and applies only when no policy file is given.
 
+## Release Gate: real results and the decision record
+
+Release Gate reads the result files a test run already writes, so the numbers are not retyped. [results.mjs](src/apps/release-gate/results.mjs) reads two formats:
+
+- **Playwright JSON** (the json reporter). Each test has a status: expected (ran, passed), unexpected (ran, failed), flaky (ran, passed on a retry) or skipped (not counted as run). An unknown status refuses the file instead of guessing.
+- **JUnit XML** (the junit reporter, and most other tools). A test case holding a failure or an error failed; a skipped mark is not run. JUnit has no retry information, so passed-on-retry is left blank, and the page says so. The XML is read with a pattern, not a parser, so a doctype or an entity is never followed. Nested suites are not counted twice, because test cases are counted, not suite totals.
+
+Each of the three checks has its own Load Result File button and a paste box. Smoke fills tests run, failed and passed-on-retry. Contract and performance read pass or fail: any failure fails, and zero tests counts as did not run. A file over 5 MB, empty, cut off or in another format shows a plain error and changes nothing. "Use Real Sample Results" loads two real, trimmed files from our own CI ([samples/](src/apps/release-gate/samples/): 17 Playwright tests from qa-practice-api and 21 JUnit test cases from its OWASP API tests).
+
+[record.mjs](src/apps/release-gate/record.mjs) holds the decision. The gate gives a verdict; a person decides Ship or Hold, and must give a name. Shipping against a NO-GO is allowed but needs a reason of at least 10 characters, and the record says "Override". A record has the version, the verdict, who, when (UTC), the blocking reasons, and the files the results came from, with "then changed by hand" if a number was edited after loading. It is kept on the device (the last 50), and each record can be copied or downloaded as Markdown. Names, reasons and file names are flattened to one line with links, pipes and backticks removed, so they cannot change the Markdown around them.
+
+The tests are [tests/results.spec.js](tests/results.spec.js) (16, plain code, no browser) and the new cases at the end of [tests/gate.spec.js](tests/gate.spec.js). Deliberate breaks, each put back: flaky tests also counted as failed (RG-03 fails), a NO-GO shipped without a reason (RG-13 and the screen test fail), a skipped JUnit test counted as run (RG-04 fails).
+
+Known limits: there is no login, so "who decided" is the name typed in; the history can be cleared by anyone with the device; performance is read as pass or fail from a test file, not from a k6 summary.
+
 ## Adding an app
 
 1. Add `src/apps/<slug>/logic.mjs` and its tests first, then `App.jsx`.

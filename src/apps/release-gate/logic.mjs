@@ -6,7 +6,7 @@ export const META = {
   slug: 'release-gate',
   title: 'Release Gate',
   intro: 'Enter the results of the smoke tests, the API contract check and the performance run, and see whether the release can ship, and why not if it cannot.',
-  how: 'Each result is judged against the limits in the policy, not "any failure", so a team that allows one known failure can say so. Nothing is sent anywhere.',
+  how: 'Each result is judged against the limits in the policy, not "any failure", so a team that allows one known failure can say so. Result files are read in your browser. Nothing is sent anywhere.',
   source: { label: 'release-gate package of the QA automation platform', href: 'https://github.com/rizvihiqrar/qa-automation-platform/tree/main/packages/release-gate' },
 };
 

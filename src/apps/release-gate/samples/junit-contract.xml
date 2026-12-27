@@ -1,0 +1,64 @@
+<testsuites id="" name="" tests="21" failures="0" skipped="0" errors="0" time="4.827082000000001">
+<testsuite name="owasp-api\api-top10.spec.ts" timestamp="2026-12-27T14:34:27.959Z" hostname="" tests="21" failures="0" skipped="0" time="4.81" errors="0">
+<testcase name="API1 broken object-level authorization: one customer reaching another one&apos;s objects › OW-API1-01 another customer&apos;s order and an order that does not exist get the same answer, so ids can&apos;t be probed @regression" classname="owasp-api\api-top10.spec.ts" time="0.412">
+</testcase>
+<testcase name="API1 broken object-level authorization: one customer reaching another one&apos;s objects › OW-API1-02 naming another customer in the query string of the order list changes nothing @regression" classname="owasp-api\api-top10.spec.ts" time="0.442">
+</testcase>
+<testcase name="API1 broken object-level authorization: one customer reaching another one&apos;s objects › OW-API1-03 an account that exists and one that does not get the same 403, for read, change and delete @regression" classname="owasp-api\api-top10.spec.ts" time="0.28">
+</testcase>
+<testcase name="API1 broken object-level authorization: one customer reaching another one&apos;s objects › OW-API1-04 odd spellings of an id never reach someone else&apos;s object @regression" classname="owasp-api\api-top10.spec.ts" time="0.377">
+</testcase>
+<testcase name="API2 broken authentication › OW-API2-01 sign-in guesses from one client against many emails are slowed down @regression" classname="owasp-api\api-top10.spec.ts" time="0.197">
+<properties>
+<property name="fail" value="known gap: the limiter keys on client and email, so many emails from one client are never limited">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|D:\Projects\GitHub\qa-automation-platform\packages\qa-practice-api\test-results\owasp-api-api-top10-API2-b-df36a--are-slowed-down-regression\error-context.md]]
+]]>
+</system-out>
+</testcase>
+<testcase name="API2 broken authentication › OW-API2-02 a token is read from the Authorization header and nowhere else @regression" classname="owasp-api\api-top10.spec.ts" time="0.269">
+</testcase>
+<testcase name="API2 broken authentication › OW-API2-03 a header that names a user or a role does not replace the token @regression" classname="owasp-api\api-top10.spec.ts" time="0.142">
+</testcase>
+<testcase name="API2 broken authentication › OW-API2-04 the sign-in and sign-up answers carry no secret that could be reused: the token expires, and there is no refresh route @regression" classname="owasp-api\api-top10.spec.ts" time="0.161">
+</testcase>
+<testcase name="API4 unrestricted resource consumption: asking for more than the API should give › OW-API4-01 a huge page size is cut to the largest page, and a page far past the end is empty, not an error @regression" classname="owasp-api\api-top10.spec.ts" time="0.657">
+</testcase>
+<testcase name="API4 unrestricted resource consumption: asking for more than the API should give › OW-API4-02 an order with thousands of lines is refused by a rule about lines, not left to the body-size limit @regression" classname="owasp-api\api-top10.spec.ts" time="0.24">
+<properties>
+<property name="fail" value="known gap: no cap on lines per order; only the 100 kb body limit bounds it">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|D:\Projects\GitHub\qa-automation-platform\packages\qa-practice-api\test-results\owasp-api-api-top10-API4-u-09b35--body-size-limit-regression\error-context.md]]
+]]>
+</system-out>
+</testcase>
+<testcase name="API4 unrestricted resource consumption: asking for more than the API should give › OW-API4-02b the body-size limit itself holds for an order: 4,000 lines are refused with 413 and nothing is saved @regression" classname="owasp-api\api-top10.spec.ts" time="0.136">
+</testcase>
+<testcase name="API4 unrestricted resource consumption: asking for more than the API should give › OW-API4-03 a body nested ten thousand levels deep is a client error, not a crash and not a 500 @regression" classname="owasp-api\api-top10.spec.ts" time="0.052">
+</testcase>
+<testcase name="API4 unrestricted resource consumption: asking for more than the API should give › OW-API4-04 a very long password is refused or answered fast, so one request can&apos;t keep the server hashing @regression" classname="owasp-api\api-top10.spec.ts" time="0.136">
+</testcase>
+<testcase name="API5 broken function-level authorization: a customer calling what only the admin may › OW-API5-01 every admin-only route says 401 with no token and 403 to a customer @regression" classname="owasp-api\api-top10.spec.ts" time="0.402">
+</testcase>
+<testcase name="API5 broken function-level authorization: a customer calling what only the admin may › OW-API5-02 a different spelling of an admin path is still guarded: other case, a trailing slash, a double slash, a dot segment @regression" classname="owasp-api\api-top10.spec.ts" time="0.148">
+</testcase>
+<testcase name="API5 broken function-level authorization: a customer calling what only the admin may › OW-API5-03 a method override does not turn a harmless request into an admin one @regression" classname="owasp-api\api-top10.spec.ts" time="0.352">
+</testcase>
+<testcase name="API5 broken function-level authorization: a customer calling what only the admin may › OW-API5-04 HEAD and OPTIONS on an admin route do not skip the check @regression" classname="owasp-api\api-top10.spec.ts" time="0.065">
+</testcase>
+<testcase name="API8 security misconfiguration, API-shaped › OW-API8-01 a state-changing request in a form or plain-text body does nothing: no order, no account @regression" classname="owasp-api\api-top10.spec.ts" time="0.159">
+</testcase>
+<testcase name="API8 security misconfiguration, API-shaped › OW-API8-02 TRACE and unknown verbs say nothing about the request: no echo of headers or the token @regression" classname="owasp-api\api-top10.spec.ts" time="0.121">
+</testcase>
+<testcase name="API8 security misconfiguration, API-shaped › OW-API8-03 /health tells a stranger nothing about the build: no version, host, environment or dependency list @regression" classname="owasp-api\api-top10.spec.ts" time="0.033">
+</testcase>
+<testcase name="API8 security misconfiguration, API-shaped › OW-API8-04 every error answer is JSON, including for a path built to look like markup @regression" classname="owasp-api\api-top10.spec.ts" time="0.029">
+</testcase>
+</testsuite>
+</testsuites>
