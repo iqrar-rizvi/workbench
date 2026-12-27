@@ -6,12 +6,12 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Workbench');
-  await expect(page.locator('.cards li')).toHaveCount(2);
+  await expect(page.locator('.cards li')).toHaveCount(3);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|\bwip\b|work in progress|\bdraft(?! a triage brief)/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only.
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'All Tools', 'Release Triage', 'Release Gate']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'All Tools', 'Release Triage', 'Release Gate', 'Applecroft (opens in a new tab)']);
   await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'All Tools', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
@@ -29,7 +29,7 @@ for (const slug of PARKED) {
     await expect(page.getByTestId('not-found')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to Workbench' }).click();
     await expect(page.locator('h1')).toHaveText('Workbench');
-    await expect(page.locator('.cards li')).toHaveCount(2);
+    await expect(page.locator('.cards li')).toHaveCount(3);
   });
 }
 
@@ -329,4 +329,17 @@ test('after Clear both tools say what to type, in the input and in the result pa
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(page.getByLabel('Release version')).toHaveAttribute('placeholder', /2\.3\.0/);
   await expect(page.getByTestId('gate-status')).toHaveText('Enter the check results to see go or no-go.');
+});
+
+test('the Applecroft card and menu entry open the live page in a new tab', async ({ page }) => {
+  await page.goto('./');
+  const url = 'https://iqrar-rizvi.github.io/applecroft/';
+  for (const loc of [page.locator('.cards a', { hasText: 'Applecroft Data Checks' }), page.locator('.rail a', { hasText: 'Applecroft' })]) {
+    await expect(loc).toHaveAttribute('href', url);
+    await expect(loc).toHaveAttribute('target', '_blank');
+    await expect(loc).toHaveAttribute('rel', /noopener/);
+  }
+  const card = page.locator('.cards a', { hasText: 'Applecroft Data Checks' });
+  await expect(card).toContainText('five role views');
+  await expect(card).toContainText('five roles');
 });
