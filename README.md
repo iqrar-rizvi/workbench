@@ -20,7 +20,6 @@ Built with Claude (an AI assistant) and reviewed by me.
 |---|---|
 | Release Triage | Paste a release summary, pick who is affected, and get a checklist of the release note, KB update, support macro and training note it needs, with Copy Markdown and a prompt to paste into Gemini |
 | Release Gate | Load real Playwright JSON or JUnit XML results (or type them) and get a GO or NO-GO verdict, the reasons it is blocked, and a saved record of who decided and why, with an override reason when a NO-GO ships; the limits for failed and flaky tests are a policy you can change |
-| Applecroft Data Checks | A link to a separate page for a made-up HVAC company: five seeded data faults, the checks that catch them, and five role views |
 
 Release Triage and Release Gate are plain, deterministic tools, not AI: the same input always gives the same answer. The type of a change (fix, new feature, removal) is read from the opening verb of the summary; a second clause that removes something makes it a removal. With no opening verb, keywords decide, and a removal word wins over a fix or a new feature. Release Triage only builds a prompt to paste into Gemini; nothing is sent anywhere, and no AI is called. Release Gate can read real result files: Playwright JSON and JUnit XML, one file for each check, or pasted text. They are read in the browser and never uploaded. Release Triage is still typed by hand.
 

@@ -25,11 +25,6 @@ const APPS = [
   { meta: gateMeta, Comp: Gate, menu: 'Release Gate', blurb: 'Check smoke, contract, and a11y for a release call.', chips: ['Smoke', 'Contract', 'a11y'], verdict: 'GO', out: 'Verdict', outValue: 'GO / NO-GO' },
 ];
 
-// Pages that live at their own address. They get a card and a menu entry, and open in a new tab.
-const LINKS = [
-  { title: 'Applecroft Data Checks', menu: 'Applecroft', href: 'https://iqrar-rizvi.github.io/applecroft/', blurb: 'Five seeded data faults, the checks that catch them, and five role views.', chips: ['Data', 'Checks', 'SOPs'], out: 'Views', outValue: 'five roles' },
-];
-
 // Routes of parked apps show a calm page instead of a blank one or an error.
 const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-checker'];
 
@@ -103,9 +98,6 @@ export default function App() {
           {APPS.map((p) => (
             <li key={p.meta.slug}><a className="item" href={`#/${p.meta.slug}`} aria-current={p.meta.slug === slug ? 'page' : undefined}>{p.menu}</a></li>
           ))}
-          {LINKS.map((l) => (
-            <li key={l.href}><a className="item" href={l.href} target="_blank" rel="noopener noreferrer">{l.menu}<span className="sr-only"> (opens in a new tab)</span></a></li>
-          ))}
         </ul>
       </nav>
 
@@ -130,9 +122,6 @@ export default function App() {
                 <ul className="cards">
                   {APPS.map(({ meta, blurb, chips, verdict, out, outValue }) => (
                     <li key={meta.slug}><a href={`#/${meta.slug}`}><b>{meta.title}</b><span className="d">{blurb}</span><span className="strip" aria-hidden="true">{chips.map((c, i) => <span key={c} className="chip">{c}{i < chips.length - 1 && <i>·</i>}</span>)}{verdict && <><i>→</i><span className="go-v">{verdict}</span></>}</span><span className="meta"><span className="out"><em>{out}:</em> {outValue}</span><i className="go" aria-hidden="true">Open →</i></span></a></li>
-                  ))}
-                  {LINKS.map((l) => (
-                    <li key={l.href}><a href={l.href} target="_blank" rel="noopener noreferrer"><b>{l.title}<span className="sr-only"> (opens in a new tab)</span></b><span className="d">{l.blurb}</span><span className="strip" aria-hidden="true">{l.chips.map((c, i) => <span key={c} className="chip">{c}{i < l.chips.length - 1 && <i>·</i>}</span>)}</span><span className="meta"><span className="out"><em>{l.out}:</em> {l.outValue}</span><i className="go" aria-hidden="true">Open ↗</i></span></a></li>
                   ))}
                 </ul>
               </>
