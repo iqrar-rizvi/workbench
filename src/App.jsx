@@ -4,6 +4,8 @@ import Triage from './apps/release-triage/App.jsx';
 import { META as triageMeta } from './apps/release-triage/logic.mjs';
 import Gate from './apps/release-gate/App.jsx';
 import { META as gateMeta } from './apps/release-gate/logic.mjs';
+import TestPlan from './apps/release-test-plan/App.jsx';
+import { META as planMeta } from './apps/release-test-plan/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
 export const HUB = 'Workbench';
@@ -23,6 +25,7 @@ const ICONS = {
 const APPS = [
   { meta: triageMeta, Comp: Triage, menu: 'Release Triage', blurb: 'Paste a changelog to draft a triage brief.', chips: ['Markdown', 'Prompt'], out: 'Exports', outValue: '.md + prompt' },
   { meta: gateMeta, Comp: Gate, menu: 'Release Gate', blurb: 'Check smoke, contract, and a11y for a release call.', chips: ['Smoke', 'Contract', 'a11y'], verdict: 'GO', out: 'Verdict', outValue: 'GO / NO-GO' },
+  { meta: planMeta, Comp: TestPlan, menu: 'Release Test Plan', blurb: 'Paste release notes to get a regression checklist.', chips: ['Notes', 'Areas', 'Checks'], out: 'Exports', outValue: '.md' },
 ];
 
 // Routes of parked apps show a calm page instead of a blank one or an error.

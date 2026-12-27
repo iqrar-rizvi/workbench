@@ -21,6 +21,7 @@ src/styles.css                     one stylesheet, Light and Dark, the same toke
 src/img/                           the card pictures of live apps
 public/                            manifest, service worker, icons
 tests/triage.spec.js               the checklist rules, the screen, accessibility, phone width, no outgoing requests
+tests/plan.spec.js                 Release Test Plan: reading the notes, matching areas, the area list, the checks, the Markdown, the screen (62 runs on two browsers)
 tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the About drawer (Esc, backdrop, Close, focus back), install, accessibility, phone width, no outgoing requests
 archive/                           the three parked apps: apps/, img/ and tests/apps.spec.js (not built, not run)
 ```
@@ -32,6 +33,16 @@ Apps are addressed by hash (`#/rubric-calculator`), so GitHub Pages needs no ser
 Four pieces of writing, each needed by certain readers: the release note (customers), the KB article update (customers or support), the support macro (support) and the training note (support or operations). The type of change is found from the summary's words, first match wins: removal, then fix, then new feature, then plain change, so a removal is never read as a fix. A piece that is not needed is listed under Skip with the reason. An empty summary or no one picked gives no checklist. The rules are plain functions in `logic.mjs`, so the same input always gives the same answer.
 
 The checklist also builds a plain text prompt (`prompt` in `logic.mjs`) that lists the release summary, who is affected and only the pieces that are needed, and tells the reader of the prompt to use only those facts. The Copy Prompt button copies it to the clipboard. A collapsed Preview prompt panel under the copy buttons shows the same text, so you can read it before you paste it; it stays open between edits and is hidden when there is no checklist. The app makes no network request: you paste the prompt into Gemini yourself. The decision of what to write stays rule based.
+
+## How Release Test Plan Decides
+
+The notes are read one line at a time (`parseNotes`). Bullets, numbers and Markdown marks are taken off, blank lines and rules are skipped, a heading such as Added, Changed, Fixed, Removed, Deprecated or Security sets the kind of every line under it, and a heading or a `Release 1.9.2` line that names a version becomes the title. With no heading the kind is read from the line by the same rule Release Triage uses (`kindOf`), so a removal is never read as a fix. A heading always wins over the words in the line.
+
+Each line is matched to the areas in the list. An area is a name and some keywords; the name is a keyword too. A keyword matches the start of a word (case ignored, any run of spaces in a multi-word keyword), so `report` finds reports and reporting but not support, and `tax` does not find syntax. Keywords are plain text, never patterns. A line can match several areas and is then planned under each, but counted once. A line that matches nothing is never dropped: it goes under Needs a Person.
+
+Every area that has a change gets one smoke check, and every change gets checks for its kind: new feature 2 (use it, bad input), change 2 (before and after, something saved earlier), fix 2 (repeat the bug, the neighbour) and removal 3 (it is gone, the replacement works, old data). Each check says why. The order follows the area list, not the order of the notes, and the same notes and areas always give the same plan.
+
+Limits, each said in the plan when it applies: 20,000 characters, 60 changes, 300 characters a line, 20 areas, 20 keywords an area, 40 characters in a name. A saved draft that was edited by hand, or is not JSON, still opens: unusable area rows are dropped and counted. Nothing is sent anywhere; Copy Markdown and Download .md only write text on this device.
 
 ## Parked Apps
 

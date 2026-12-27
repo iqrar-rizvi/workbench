@@ -389,3 +389,18 @@ input::placeholder,textarea::placeholder{color:var(--text-2)}
 .records p{margin:0}.rec-h span{color:var(--text-2);font-size:14px;margin-left:6px}.rec-why{color:var(--text-2)}
 .records li[data-override=true]{border-color:var(--accent)}
 .records .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+
+/* Release Test Plan */
+.arearows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.arearows li{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr) auto;gap:8px;align-items:center}
+.arearows input[type=text]{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--hair);background:var(--page);color:var(--text);font:inherit}
+.arearows input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.arearow-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media(max-width:560px){.arearows li{grid-template-columns:minmax(0,1fr) auto}.arearows li input:nth-child(2){grid-column:1 / -1;grid-row:2}}
+.issues{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.issues li{border:1px solid var(--hair);border-radius:10px;padding:8px 12px;font-size:14px;background:var(--card);color:var(--text)}
+.planarea{margin:0 0 18px}
+.planarea h3{font-size:17px;margin:0 0 8px}
+.planarea .chg{margin:10px 0 0}
+.planarea .chg-h{margin:0 0 6px;font-weight:600;font-size:15px;line-height:1.4}
+.planarea .chg .tri li{margin-bottom:6px}
