@@ -244,6 +244,8 @@ test.describe('the Alert Enrichment screen', () => {
     await page.getByRole('button', { name: 'Clear' }).click();
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(page.locator('#alert-text')).toHaveValue(/Export job failing/);
+    // Undo puts the alert and the tables back in two renders; wait for the tables before removing a row, or the click can land on the old table.
+    await expect(page.getByTestId('customer-row')).toHaveCount(3);
     await page.getByRole('button', { name: 'Remove customer 1' }).click();
     await expect(page.getByTestId('customer-row')).toHaveCount(2);
     await page.getByRole('button', { name: 'Undo' }).click();
