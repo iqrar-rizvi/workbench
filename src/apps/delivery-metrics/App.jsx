@@ -19,8 +19,8 @@ export default function DeliveryMetrics() {
   const r = measure(s.table);
   const press = (text) => { copy(text); setLit('md'); clearTimeout(timer.current); timer.current = setTimeout(() => setLit(''), 1500); };
   const another = () => { keep(s); const at = ((Number(s.at) || 0) + 1) % EXAMPLES.length; setS({ table: EXAMPLES[at].table, at }); };
-  const clear = () => { keep(s); setS({ ...s, table: '' }); document.getElementById('table').focus(); };
-  const restore = () => { setS(undo.value); drop(); document.getElementById('table').focus(); };
+  const clear = () => { keep(s); setS({ ...s, table: '' }); document.getElementById('table').focus({ preventScroll: true }); };
+  const restore = () => { setS(undo.value); drop(); document.getElementById('table').focus({ preventScroll: true }); };
   const ready = r.state === 'ready';
   return (
     <>

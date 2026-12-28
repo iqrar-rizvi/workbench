@@ -14,8 +14,8 @@ export default function Triage() {
   const r = triage(s.summary, s.audiences);
   const toggle = (id) => setS({ ...s, audiences: s.audiences.includes(id) ? s.audiences.filter((x) => x !== id) : [...s.audiences, id] });
   const another = () => { keep({ s, done }); const at = ((s.at ?? 0) + 1) % EXAMPLES.length; setS({ ...EXAMPLES[at], at }); setDone({}); };
-  const clear = () => { keep({ s, done }); setS({ summary: '', audiences: [], at: s.at ?? 0 }); setDone({}); document.getElementById('summary').focus(); };
-  const restore = () => { setS(undo.value.s); setDone(undo.value.done); drop(); document.getElementById('summary').focus(); };
+  const clear = () => { keep({ s, done }); setS({ summary: '', audiences: [], at: s.at ?? 0 }); setDone({}); document.getElementById('summary').focus({ preventScroll: true }); };
+  const restore = () => { setS(undo.value.s); setDone(undo.value.done); drop(); document.getElementById('summary').focus({ preventScroll: true }); };
   return (
     <>
       <Bar meta={META}>
