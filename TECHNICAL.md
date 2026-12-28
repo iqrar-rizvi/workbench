@@ -22,6 +22,7 @@ src/img/                           the card pictures of live apps
 public/                            manifest, service worker, icons
 tests/triage.spec.js               the checklist rules, the screen, accessibility, phone width, no outgoing requests
 tests/plan.spec.js                 Release Test Plan: reading the notes, matching areas, the area list, the checks, the Markdown, the screen (62 runs on two browsers)
+tests/router.spec.js              Escalation Router: the rules, loops, overlaps, missing fields, the rules check, the screen (86 runs on two browsers)
 tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the About drawer (Esc, backdrop, Close, focus back), install, accessibility, phone width, no outgoing requests
 archive/                           the three parked apps: apps/, img/ and tests/apps.spec.js (not built, not run)
 ```
@@ -43,6 +44,16 @@ Each line is matched to the areas in the list. An area is a name and some keywor
 Every area that has a change gets one smoke check, and every change gets checks for its kind: new feature 2 (use it, bad input), change 2 (before and after, something saved earlier), fix 2 (repeat the bug, the neighbour) and removal 3 (it is gone, the replacement works, old data). Each check says why. The order follows the area list, not the order of the notes, and the same notes and areas always give the same plan.
 
 Limits, each said in the plan when it applies: 20,000 characters, 60 changes, 300 characters a line, 20 areas, 20 keywords an area, 40 characters in a name. A saved draft that was edited by hand, or is not JSON, still opens: unusable area rows are dropped and counted. Nothing is sent anywhere; Copy Markdown and Download .md only write text on this device.
+
+## How Escalation Router Decides
+
+A ticket has text, a severity (Low, Medium, High, Critical, or not set), a plan (Free, Standard, Business, or not set) and a starting tier. A rule has an optional tier it applies at, an optional lowest severity, an optional plan, optional keywords and a tier to send to. A blank box means any.
+
+A rule fits when the ticket is at its tier (names compared without regard to case or extra spaces), at least as severe (the boundary fits), on its plan, and its text contains one of the keywords at the start of a word (case ignored, any language). A ticket with no severity or no plan cannot fit a rule that asks for one, and the page says which rules that affects. Rules are read from the top and the first one that fits decides; every other rule that fits is listed with whether it would send the ticket somewhere else. The route stops when no rule fits, when the rule keeps the ticket where it is, or when the rule would send it to a tier it has already been to: that is a loop, and the ticket is held at the last tier. Keywords that were typed but are all unusable (under 2 or over 40 characters) make a rule that never fits, never one that fits everything.
+
+`checkRules` looks at the rules alone: a rule with nowhere to send, a rule hidden by an earlier rule (the earlier one fits everything the later one fits, with keywords compared as word starts), and a possible loop (following the tiers named by the rules leads back to the start). Keywords match the start of a word, as in Release Test Plan, so a keyword such as down also fits download; the starter rules use "is down" for that reason.
+
+Limits, said on the page when they apply: 30 rules, 20 keywords a rule, 40 characters a keyword, 30 characters a tier name, 2,000 characters of ticket. A saved draft that was edited by hand or is broken still opens, and rows with a missing or repeated id are given fresh ones.
 
 ## Parked Apps
 
