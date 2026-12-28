@@ -132,7 +132,7 @@ test('the verdict is written as a word and each result as a word, not only a col
 });
 test('the tablet tile and the left panel list the app', async ({ page }) => {
   await page.goto('./');
-  const tile = page.locator('.cards li').nth(1);
+  const tile = page.locator('.cards li').filter({ has: page.locator('b', { hasText: 'Release Gate' }) });
   await expect(tile.locator('b')).toHaveText('Release Gate');
   await expect(tile.locator('.d')).toHaveText('Check smoke, contract, and a11y for a release call.');
   await expect(page.locator('.rail').getByRole('link', { name: 'Release Gate' })).toHaveAttribute('href', '#/release-gate');

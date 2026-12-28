@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useTheme } from './ui.jsx';
+import { useTheme, useCopy } from './ui.jsx';
 import Triage from './apps/release-triage/App.jsx';
 import { META as triageMeta } from './apps/release-triage/logic.mjs';
 import Gate from './apps/release-gate/App.jsx';
@@ -22,25 +22,66 @@ export const HUB = 'Workbench';
 export const NOTE = 'Built with Claude and reviewed by me. Every example is invented, and nothing you type leaves this device.';
 
 const Icon = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{d}</svg>;
+const SOCIAL = [
+  ['LinkedIn', 'linkedin', 'https://www.linkedin.com/in/iqrar-rizvi'],
+  ['Instagram', 'instagram', 'https://www.instagram.com/iqrar.rizvi.ai/'],
+  ['X', 'x', 'https://x.com/iqrar_rizvi_ai'],
+  ['GitHub', 'github', 'https://github.com/rizvihiqrar'],
+];
+
+// The address is not in the page until a small sum is answered, as on the portfolio.
+function Mailbox({ onClose }) {
+  const [sum] = useState(() => [2 + Math.floor(Math.random() * 7), 2 + Math.floor(Math.random() * 7)]);
+  const [ans, setAns] = useState('');
+  const [addr, setAddr] = useState('');
+  const [err, setErr] = useState('');
+  const [copied, copy] = useCopy();
+  const submit = (e) => {
+    e.preventDefault();
+    if (parseInt(ans, 10) === sum[0] + sum[1]) { setErr(''); setAddr(atob('aXFyYXIuaC5yaXp2aStwb3J0Zm9saW9AZ21haWwuY29t')); } else { setErr('Not quite. Try again.'); setAns(''); document.getElementById('mail-ans')?.focus(); }
+  };
+  return (
+    <div className="mailbox" role="region" aria-label="Email address" onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
+      {addr ? (
+        <p className="row"><span className="addr">{addr}</span><button type="button" className="btn small" onClick={() => copy(addr)}>Copy</button><span role="status">{copied}</span><button type="button" className="btn small" onClick={onClose}>Close</button></p>
+      ) : (
+        <form onSubmit={submit} className="row" aria-describedby="mail-why">
+          <span id="mail-why">One quick sum shows the email address and keeps spam bots out.</span>
+          <label htmlFor="mail-ans">What is {sum[0]} + {sum[1]}?</label>
+          <input id="mail-ans" aria-invalid={err ? 'true' : undefined} inputMode="numeric" autoComplete="off" value={ans} onChange={(e) => setAns(e.target.value)} autoFocus />
+          <button type="submit" className="btn small">Verify</button>
+          <button type="button" className="btn small" onClick={onClose}>Cancel</button>
+          <span role="status" className="err">{err}</span>
+        </form>
+      )}
+    </div>
+  );
+}
+
 const ICONS = {
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
   moon: <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />,
   back: <path d="M15 5l-7 7 7 7" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>,
+  linkedin: <><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M8 10.5V16M8 7.6v.1M12 16v-5.5M12 13c0-1.6 1-2.5 2.3-2.5S16.5 11.4 16.5 13v3" /></>,
+  instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5v.01" /></>,
+  x: <path fill="currentColor" stroke="none" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />,
+  github: <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 00-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 004 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></>,
 };
 
 // The apps shown in the hub and the menu. Each entry is { meta: { slug, title, intro, how, source }, Comp, menu, blurb, chips, verdict, out, outValue } (the card shows the blurb, a preview strip of the chips with a sample verdict, and the output line).
 // The first three apps are parked: their code is kept in /archive and nothing here imports it.
 const APPS = [
-  { meta: triageMeta, Comp: Triage, menu: 'Release Triage', blurb: 'Paste a changelog to draft a triage brief.', chips: ['Markdown', 'Prompt'], out: 'Exports', outValue: '.md + prompt' },
-  { meta: gateMeta, Comp: Gate, menu: 'Release Gate', blurb: 'Check smoke, contract, and a11y for a release call.', chips: ['Smoke', 'Contract', 'a11y'], verdict: 'GO', out: 'Verdict', outValue: 'GO / NO-GO' },
-  { meta: planMeta, Comp: TestPlan, menu: 'Release Test Plan', blurb: 'Paste release notes to get a regression checklist.', chips: ['Notes', 'Areas', 'Checks'], out: 'Exports', outValue: '.md' },
   { meta: routerMeta, Comp: Router, menu: 'Escalation Router', blurb: 'Test where support tickets go, and why.', chips: ['Ticket', 'Rules', 'Route'], out: 'Exports', outValue: '.md' },
-  { meta: claimMeta, Comp: ClaimFinder, menu: 'Repeated Claim Finder', blurb: 'Find claims your docs repeat, and the copies that drifted.', chips: ['Pages', 'Claims', 'Drift'], out: 'Exports', outValue: '.md' },
   { meta: enrichMeta, Comp: Enrichment, menu: 'Alert Enrichment', blurb: 'Add the customer, plan and recent tickets to an alert.', chips: ['Alert', 'Customer', 'Tickets'], out: 'Exports', outValue: '.md' },
-  { meta: omitMeta, Comp: OmittedSteps, menu: 'Omitted-Step Finder', blurb: 'Find pages that promise an outcome but leave out a step.', chips: ['Claims', 'Pages', 'Steps'], out: 'Exports', outValue: '.md' },
   { meta: deliveryMeta, Comp: DeliveryMetrics, menu: 'AI Delivery Metrics', blurb: 'Compare delivery numbers for changes with and without AI help.', chips: ['Changes', 'Numbers', 'Compare'], out: 'Exports', outValue: '.md' },
+  { meta: claimMeta, Comp: ClaimFinder, menu: 'Repeated Claim Finder', blurb: 'Find claims your docs repeat, and the copies that drifted.', chips: ['Pages', 'Claims', 'Drift'], out: 'Exports', outValue: '.md' },
+  { meta: omitMeta, Comp: OmittedSteps, menu: 'Omitted-Step Finder', blurb: 'Find pages that promise an outcome but leave out a step.', chips: ['Claims', 'Pages', 'Steps'], out: 'Exports', outValue: '.md' },
+  { meta: gateMeta, Comp: Gate, menu: 'Release Gate', blurb: 'Check smoke, contract, and a11y for a release call.', chips: ['Smoke', 'Contract', 'a11y'], verdict: 'GO', out: 'Verdict', outValue: 'GO / NO-GO' },
+  { meta: triageMeta, Comp: Triage, menu: 'Release Triage', blurb: 'Paste a changelog to draft a triage brief.', chips: ['Markdown', 'Prompt'], out: 'Exports', outValue: '.md + prompt' },
+  { meta: planMeta, Comp: TestPlan, menu: 'Release Test Plan', blurb: 'Paste release notes to get a regression checklist.', chips: ['Notes', 'Areas', 'Checks'], out: 'Exports', outValue: '.md' },
 ];
 
 // Routes of parked apps show a calm page instead of a blank one or an error.
@@ -62,6 +103,8 @@ export default function App() {
   const about = useRef();
   const opener = useRef();
   const [docked, setDocked] = useState(false);
+  const [mail, setMail] = useState(false);
+  const mailBtn = useRef();
   // On a wide screen the panel sits beside the page and the page makes room; on a narrow one it slides over a dimmed page.
   const openAbout = (e) => {
     // A second press while it is open closes it (and showModal would throw on a panel that is already open).
@@ -100,19 +143,21 @@ export default function App() {
     <div className={`shell${docked ? ' drawer-open' : ''}`}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.querySelector('main h1')?.focus(); }}>Skip to Content</a>
       <header className="site"><div className="hr">
-        <p className="brand"><a href={`${SITE}/`}>Iqrar Rizvi</a><span className="sep" aria-hidden="true">/</span><a className="here" href="#/">Workbench</a></p>
+        <p className="brand"><a href={`${SITE}/`}>Iqrar Rizvi</a></p>
         <div className="ic">
-          <button type="button" className="icon-btn" onClick={openAbout} aria-label="Page info" title="Page info"><Icon d={ICONS.info} /></button>
+          <button type="button" className="icon-btn" ref={mailBtn} onClick={() => setMail((m) => !m)} aria-expanded={mail} aria-label="Show email address" title="Email"><Icon d={ICONS.mail} /></button>
+          {SOCIAL.map(([name, key, href]) => (
+            <a key={key} className="icon-btn" href={href} target="_blank" rel="noopener" aria-label={`${name} (opens in a new tab)`} title={name}><Icon d={ICONS[key]} /></a>
+          ))}
+          <button type="button" className="icon-btn" onClick={openAbout} aria-label="About this page" title="About this page"><Icon d={ICONS.info} /></button>
           <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
         </div>
-      </div></header>
+      </div>{mail && <Mailbox onClose={() => { setMail(false); mailBtn.current?.focus(); }} />}</header>
       <div className="layout">
       <nav className="rail" aria-label="Workbench">
         <a className="item" href={`${SITE}/`}>Portfolio</a>
-        <button type="button" className="item" onClick={openAbout}>About</button>
-        <p className="rail-h">Workbench</p>
         <ul>
-          <li><a className="item" href="#/" aria-current={!slug ? 'page' : undefined}>Overview</a></li>
+          <li><a className="item" href="#/" aria-current={!slug ? 'page' : undefined}>Workbench</a></li>
           {APPS.map((p) => (
             <li key={p.meta.slug}><a className="item" href={`#/${p.meta.slug}`} aria-current={p.meta.slug === slug ? 'page' : undefined}>{p.menu}</a></li>
           ))}
