@@ -184,8 +184,8 @@ export default function App() {
           <li><a className="item" href="#/" aria-current={!slug ? 'page' : undefined}>Workbench</a></li>
         </ul>
         {SECTIONS.map((g) => (
-          <div key={g.id} className="grp" role="group" aria-labelledby={`rail-${g.id}`}>
-            <p className="rail-h" id={`rail-${g.id}`}>{g.title}</p>
+          <div key={g.id} className="grp" role="group" aria-label={`${g.title} tools`}>
+            <p className="rail-h">{g.title}</p>
             <ul>
               {g.apps.map((p) => (
                 <li key={p.meta.slug}><a className="item" href={`#/${p.meta.slug}`} aria-current={p.meta.slug === slug ? 'page' : undefined}>{p.menu}</a></li>
@@ -227,8 +227,8 @@ export default function App() {
             APPS.length ? (
               <>
                 {SECTIONS.map((g) => (
-                  <section key={g.id} className="grp-hub" aria-labelledby={`hub-${g.id}`}>
-                    <h2 id={`hub-${g.id}`}>{g.title}</h2>
+                  <section key={g.id} className="grp-hub" aria-label={`${g.title} tools`}>
+                    <h2>{g.title}</h2>
                     <p className="sub-l"><span>{g.sub}</span><span className="origin">{g.origin}</span></p>
                     <ul className="cards">
                       {g.apps.map(({ meta, blurb, chips, verdict, out, outValue }) => (

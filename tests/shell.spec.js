@@ -94,9 +94,9 @@ test('the left list and the hub group the apps under three headings, and each se
   expect(GROUPS.flatMap((g) => g[3]).length, 'every tool is in exactly one section').toBe(await page.locator('.cards li').count());
   await expect(page.locator('main h2')).toHaveText(GROUPS.map((g) => g[0]));
   for (const [title, sub, pill, apps] of GROUPS) {
-    const rail = page.locator('.rail').getByRole('group', { name: title });
+    const rail = page.locator('.rail').getByRole('group', { name: `${title} tools` });
     await expect(rail.locator('a')).toHaveText(apps);
-    const sec = page.locator('section.grp-hub').filter({ has: page.getByRole('heading', { name: title }) });
+    const sec = page.locator('section.grp-hub').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
     await expect(sec.locator('.sub-l span').first()).toHaveText(sub);
     await expect(sec.locator('.origin')).toHaveText(pill);
     await expect(sec.locator('.cards li b')).toHaveText(apps);
