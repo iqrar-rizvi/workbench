@@ -194,7 +194,7 @@ test('one h1, the Claude note, no sideways scroll at 390px, and nothing is sent 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./#/release-triage');
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('aside.prov')).toContainText('Built with Claude');
+  await expect(page.locator('.app-about')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(out).toEqual([]);
 });

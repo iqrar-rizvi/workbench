@@ -19,8 +19,7 @@ import { META as deliveryMeta } from './apps/delivery-metrics/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
 export const HUB = 'Workbench';
-export const NOTE = 'Built with Claude and reviewed by me, using invented examples. Nothing you enter leaves this device.';
-const ABOUT = 'Small tools that go with my training, enablement and testing work, each backed by tests for every rule it applies.';
+export const NOTE = 'Built with Claude and reviewed by me, using invented examples. Nothing you enter leaves this device. Small tools that go with my training, enablement and testing work, each backed by tests for every rule it applies.';
 
 const Icon = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{d}</svg>;
 const SOCIAL = [
@@ -59,7 +58,54 @@ function Mailbox({ onClose }) {
   );
 }
 
+// The same device preview as the portfolio: on a wide screen the page is shown again in a frame as wide as a phone, an Android or a tablet.
+const SIZES = [['Phone', 390], ['Android', 360], ['Tablet', 820]];
+function DevicePreview({ theme }) {
+  const [on, setOn] = useState(false);
+  const [size, setSize] = useState(0);
+  const [top, setTop] = useState(68);
+  const frame = useRef();
+  const btn = useRef();
+  const close = () => {
+    let there;
+    try { there = frame.current?.contentWindow.location.href; } catch { /* a frame on another address stays put */ }
+    setOn(false);
+    // Links followed inside the frame carry over: the desktop view opens on the page you reached.
+    if (there && there !== 'about:blank' && there !== location.href) location.href = there; else btn.current?.focus();
+  };
+  useEffect(() => {
+    document.documentElement.classList.toggle('dv-on', on);
+    if (!on) return undefined;
+    const esc = (e) => { if (e.key === 'Escape') close(); };
+    const narrow = matchMedia('(max-width:899px)');
+    const gone = (m) => { if (m.matches) setOn(false); };
+    addEventListener('keydown', esc);
+    narrow.addEventListener('change', gone);
+    return () => { removeEventListener('keydown', esc); narrow.removeEventListener('change', gone); document.documentElement.classList.remove('dv-on'); };
+  });
+  // The theme button keeps working while the preview is open: the frame follows it.
+  useEffect(() => { try { frame.current?.contentDocument?.documentElement.setAttribute('data-theme', theme); } catch { /* not reachable */ } }, [theme, on]);
+  const label = on ? 'Back to desktop view' : 'Preview on a phone';
+  return (
+    <>
+      <button type="button" id="device" className="icon-btn" ref={btn} aria-label={label} title={label} onClick={() => { if (on) close(); else { scrollTo(0, 0); setTop(document.querySelector('header.site').getBoundingClientRect().bottom); setOn(true); } }}>
+        <Icon d={on ? ICONS.desk : ICONS.phone} />
+      </button>
+      {on && (
+        <div id="devpane" style={{ top }}>
+          <div className="dbar" role="group" aria-label="Preview size">
+            {SIZES.map(([n, w], i) => <button key={n} type="button" className="dsz" aria-pressed={i === size} onClick={() => setSize(i)}>{n} {w}</button>)}
+          </div>
+          <div className="dstage"><iframe ref={frame} className="dframe" src={location.href} style={{ width: SIZES[size][1] }} title={`This page at ${SIZES[size][1]} pixels wide (${SIZES[size][0]})`} /></div>
+        </div>
+      )}
+    </>
+  );
+}
+
 const ICONS = {
+  phone: <><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></>,
+  desk: <><rect x="2.5" y="4" width="19" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
   moon: <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />,
   back: <path d="M15 5l-7 7 7 7" />,
@@ -74,10 +120,10 @@ const ICONS = {
 // The first three apps are parked: their code is kept in /archive and nothing here imports it.
 const APPS = [
   { section: 'support', meta: routerMeta, Comp: Router, menu: 'Escalation Router', blurb: 'Test where support tickets go, and why.', chips: ['Ticket', 'Rules', 'Route'], out: 'Exports', outValue: '.md' },
-  { section: 'support', meta: enrichMeta, Comp: Enrichment, menu: 'Alert Enrichment', blurb: 'Add the customer, plan and recent tickets to an alert.', chips: ['Alert', 'Customer', 'Tickets'], out: 'Exports', outValue: '.md' },
-  { section: 'audit', meta: deliveryMeta, Comp: DeliveryMetrics, menu: 'AI Delivery Metrics', blurb: 'Compare delivery numbers for changes with and without AI help.', chips: ['Changes', 'Numbers', 'Compare'], out: 'Exports', outValue: '.md' },
+  { section: 'ops', meta: enrichMeta, Comp: Enrichment, menu: 'Alert Enrichment', blurb: 'Add the customer, plan and recent tickets to an alert.', chips: ['Alert', 'Customer', 'Tickets'], out: 'Exports', outValue: '.md' },
+  { section: 'ops', meta: deliveryMeta, Comp: DeliveryMetrics, menu: 'AI Delivery Metrics', blurb: 'Compare delivery numbers for changes with and without AI help.', chips: ['Changes', 'Numbers', 'Compare'], out: 'Exports', outValue: '.md' },
   { section: 'support', meta: claimMeta, Comp: ClaimFinder, menu: 'Repeated Claim Finder', blurb: 'Find claims your docs repeat, and the copies that drifted.', chips: ['Pages', 'Claims', 'Drift'], out: 'Exports', outValue: '.md' },
-  { section: 'audit', meta: omitMeta, Comp: OmittedSteps, menu: 'Omitted-Step Finder', blurb: 'Find pages that promise an outcome but leave out a step.', chips: ['Claims', 'Pages', 'Steps'], out: 'Exports', outValue: '.md' },
+  { section: 'ops', meta: omitMeta, Comp: OmittedSteps, menu: 'Omitted-Step Finder', blurb: 'Find pages that promise an outcome but leave out a step.', chips: ['Claims', 'Pages', 'Steps'], out: 'Exports', outValue: '.md' },
   { section: 'release', meta: gateMeta, Comp: Gate, menu: 'Release Gate', blurb: 'Check smoke, contract, and a11y for a release call.', chips: ['Smoke', 'Contract', 'a11y'], verdict: 'GO', out: 'Verdict', outValue: 'GO / NO-GO' },
   { section: 'release', meta: triageMeta, Comp: Triage, menu: 'Release Triage', blurb: 'Paste a changelog to draft a triage brief.', chips: ['Markdown', 'Prompt'], out: 'Exports', outValue: '.md + prompt' },
   { section: 'release', meta: planMeta, Comp: TestPlan, menu: 'Release Test Plan', blurb: 'Paste release notes to get a regression checklist.', chips: ['Notes', 'Areas', 'Checks'], out: 'Exports', outValue: '.md' },
@@ -85,9 +131,9 @@ const APPS = [
 
 // The three groups, in the order they show in the left list and on the hub. The pill says where the work comes from, as on the portfolio.
 const SECTIONS = [
-  { id: 'release', title: 'Release Readiness', sub: 'Check a release, brief it, and plan its tests.', origin: 'Portfolio', order: ['release-gate', 'release-triage', 'release-test-plan'] },
-  { id: 'support', title: 'Support & Incident', sub: 'Route tickets, enrich alerts, and find repeated claims.', origin: 'Real workflows', order: ['escalation-router', 'alert-enrichment', 'claim-finder'] },
-  { id: 'audit', title: 'Audit & Metrics', sub: 'Find missing steps in docs and compare delivery numbers.', origin: 'Portfolio', order: ['omitted-steps', 'delivery-metrics'] },
+  { id: 'release', title: 'Release', sub: 'Check a release, brief it, and plan its tests.', origin: 'Portfolio', order: ['release-triage', 'release-gate', 'release-test-plan'] },
+  { id: 'support', title: 'Support', sub: 'Route support tickets and find repeated claims.', origin: 'Real workflows', order: ['escalation-router', 'claim-finder'] },
+  { id: 'ops', title: 'Ops & AI', sub: 'Enrich alerts, find missing steps, and compare delivery numbers.', origin: 'Portfolio', order: ['alert-enrichment', 'omitted-steps', 'delivery-metrics'] },
 ].map((g) => ({ ...g, apps: APPS.filter((a) => a.section === g.id).sort((a, b) => g.order.indexOf(a.meta.slug) - g.order.indexOf(b.meta.slug)) }));
 
 // Routes of parked apps show a calm page instead of a blank one or an error.
@@ -127,6 +173,7 @@ export default function App() {
           {SOCIAL.map(([name, key, href]) => (
             <a key={key} className="icon-btn" href={href} target="_blank" rel="noopener" aria-label={`${name} (opens in a new tab)`} title={name}><Icon d={ICONS[key]} /></a>
           ))}
+          <DevicePreview theme={theme} />
           <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
         </div>
       </div>{mail && <Mailbox onClose={() => { setMail(false); mailBtn.current?.focus(); }} />}</header>
@@ -137,8 +184,8 @@ export default function App() {
           <li><a className="item" href="#/" aria-current={!slug ? 'page' : undefined}>Workbench</a></li>
         </ul>
         {SECTIONS.map((g) => (
-          <div key={g.id} className="grp" role="group" aria-labelledby={`rail-${g.id}`}>
-            <p className="rail-h" id={`rail-${g.id}`}>{g.title}</p>
+          <div key={g.id} className="grp" role="group" aria-label={`${g.title} tools`}>
+            <p className="rail-h">{g.title}</p>
             <ul>
               {g.apps.map((p) => (
                 <li key={p.meta.slug}><a className="item" href={`#/${p.meta.slug}`} aria-current={p.meta.slug === slug ? 'page' : undefined}>{p.menu}</a></li>
@@ -151,6 +198,7 @@ export default function App() {
       <main id="main">
         {!app && <h1 className="page-h" tabIndex={-1}>{title}</h1>}
         {!app && !parked && !unknown && <p className="sub-l"><span>{APPS.length} browser tools · nothing you enter leaves this device</span><span className="live"><i aria-hidden="true" />Runs locally</span></p>}
+        {!app && !parked && !unknown && <p className="prov-note">{NOTE}</p>}
         {parked ? (
             <section className="card" data-testid="parked">
               <h2>Parked for now</h2>
@@ -163,12 +211,24 @@ export default function App() {
               <p>There is no app at <code>#/{slug}</code>. Pick one from the menu, or go back to the hub.</p>
               <div className="row"><a className="btn" href="#/">Back to Workbench</a></div>
             </section>
-          ) : app ? <app.Comp /> : (
+          ) : app ? (
+            <>
+              <section className="app-about" aria-label={`About ${app.meta.title}`}>
+                <p>{app.meta.intro}</p>
+                <p>{app.meta.how}</p>
+                <ul className="links">
+                  <li><a href={`${SITE}/apps/${app.meta.slug}/`}>How it decides, how it was checked and its limits <span aria-hidden="true">↗</span></a></li>
+                  <li><a href={app.meta.source.href}>Based on {app.meta.source.label} <span aria-hidden="true">↗</span></a></li>
+                </ul>
+              </section>
+              <app.Comp />
+            </>
+          ) : (
             APPS.length ? (
               <>
                 {SECTIONS.map((g) => (
-                  <section key={g.id} className="grp-hub" aria-labelledby={`hub-${g.id}`}>
-                    <h2 id={`hub-${g.id}`}>{g.title}</h2>
+                  <section key={g.id} className="grp-hub" aria-label={`${g.title} tools`}>
+                    <h2>{g.title}</h2>
                     <p className="sub-l"><span>{g.sub}</span><span className="origin">{g.origin}</span></p>
                     <ul className="cards">
                       {g.apps.map(({ meta, blurb, chips, verdict, out, outValue }) => (
@@ -188,20 +248,6 @@ export default function App() {
           )}
       </main>
       </div>
-      <aside className="prov" aria-label="About this page">
-        <h2>About {app ? app.meta.title : 'the Workbench'}</h2>
-        <p>{NOTE} {ABOUT}</p>
-        {app && (
-          <>
-            <p>{app.meta.intro}</p>
-            <p>{app.meta.how}</p>
-            <ul className="links">
-              <li><a href={`${SITE}/apps/${app.meta.slug}/`}>How it decides, how it was checked and its limits <span aria-hidden="true">↗</span></a></li>
-              <li><a href={app.meta.source.href}>Based on {app.meta.source.label} <span aria-hidden="true">↗</span></a></li>
-            </ul>
-          </>
-        )}
-      </aside>
       <footer className="foot"><p>© 2026 Iqrar Rizvi. All rights reserved.</p></footer>
     </div>
   );

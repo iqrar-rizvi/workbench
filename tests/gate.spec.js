@@ -281,7 +281,7 @@ test('on a phone the verdict stays in view while you fill in the results, and th
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./#/release-gate');
   await expect(page.locator('.verdict-mini')).toBeVisible();
-  await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
+  await page.evaluate(() => scrollTo({ top: 1200, behavior: 'instant' }));
   // A sticky bar settles a frame after the scroll on a busy machine, so wait for it instead of reading the box once.
   await expect.poll(async () => (await page.locator('.verdict-mini').boundingBox()).y, { message: 'pinned at the top of the window' }).toBeLessThanOrEqual(2);
   await expect(page.locator('.verdict-mini')).toContainText(/GO|NO-GO/);

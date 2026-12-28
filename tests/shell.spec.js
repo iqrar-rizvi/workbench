@@ -11,7 +11,7 @@ test('the hub shows no parked app, no card and no broken link', async ({ page })
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|\bwip\b|work in progress|\bdraft(?! a triage brief)/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only (Applecroft lives on the portfolio, not here).
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Release Gate', 'Release Triage', 'Release Test Plan', 'Escalation Router', 'Alert Enrichment', 'Repeated Claim Finder', 'Omitted-Step Finder', 'AI Delivery Metrics']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Escalation Router', 'Repeated Claim Finder', 'Alert Enrichment', 'Omitted-Step Finder', 'AI Delivery Metrics']);
   await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'Workbench', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
@@ -65,14 +65,18 @@ test('there is no info button in the header; the note and what the tool is sit o
   await page.goto('./');
   await expect(page.getByRole('button', { name: /About/ })).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  const prov = page.locator('aside.prov');
-  await expect(prov).toBeVisible();
-  await expect(prov).toContainText('Built with Claude and reviewed by me, using invented examples. Nothing you enter leaves this device.');
-  await expect(prov).toContainText('each backed by tests for every rule it applies');
-  // On a tool page the strip also says what the tool does and links to the detail page and the page it is based on.
+  const note = page.locator('main > .prov-note');
+  await expect(note).toHaveText('Built with Claude and reviewed by me, using invented examples. Nothing you enter leaves this device. Small tools that go with my training, enablement and testing work, each backed by tests for every rule it applies.');
+  await expect(page.getByText('About the Workbench')).toHaveCount(0);
+  await expect(page.locator('footer.foot')).not.toContainText('Built with Claude');
+  const y = async (l) => (await l.boundingBox()).y;
+  expect(await y(page.locator('main > .sub-l'))).toBeLessThan(await y(note));
+  expect(await y(note)).toBeLessThan(await y(page.locator('section.grp-hub').first()));
+  // A tool page starts with what the tool does and links to the detail page and the page it is based on.
   await page.goto('./#/release-triage');
   await expect(page.getByRole('button', { name: /About/ })).toHaveCount(0);
-  await expect(page.locator('aside.prov')).toContainText('Built with Claude');
+  await expect(page.locator('.app-about')).toBeVisible();
+  expect(await page.locator('.app-about').evaluate((e) => e.getBoundingClientRect().y)).toBeLessThan(await page.locator('.bar').evaluate((e) => e.getBoundingClientRect().y));
   await expect(page.getByRole('link', { name: /How it decides/ })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/apps/release-triage/');
   await expect(page.getByRole('link', { name: 'Release-to-Knowledge-Base Workflow' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/enablement/release-to-kb/');
 });
@@ -80,18 +84,19 @@ test('there is no info button in the header; the note and what the tool is sit o
 test('the left list and the hub group the apps under three headings, and each section has a subheader with a pill', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
+  // The same three groups, labels and order as the Workbench card on the portfolio's Projects section.
   const GROUPS = [
-    ['Release Readiness', 'Check a release, brief it, and plan its tests.', 'Portfolio', ['Release Gate', 'Release Triage', 'Release Test Plan']],
-    ['Support & Incident', 'Route tickets, enrich alerts, and find repeated claims.', 'Real workflows', ['Escalation Router', 'Alert Enrichment', 'Repeated Claim Finder']],
-    ['Audit & Metrics', 'Find missing steps in docs and compare delivery numbers.', 'Portfolio', ['Omitted-Step Finder', 'AI Delivery Metrics']],
+    ['Release', 'Check a release, brief it, and plan its tests.', 'Portfolio', ['Release Triage', 'Release Gate', 'Release Test Plan']],
+    ['Support', 'Route support tickets and find repeated claims.', 'Real workflows', ['Escalation Router', 'Repeated Claim Finder']],
+    ['Ops & AI', 'Enrich alerts, find missing steps, and compare delivery numbers.', 'Portfolio', ['Alert Enrichment', 'Omitted-Step Finder', 'AI Delivery Metrics']],
   ];
   await expect(page.locator('.rail .rail-h')).toHaveText(GROUPS.map((g) => g[0]));
   expect(GROUPS.flatMap((g) => g[3]).length, 'every tool is in exactly one section').toBe(await page.locator('.cards li').count());
   await expect(page.locator('main h2')).toHaveText(GROUPS.map((g) => g[0]));
   for (const [title, sub, pill, apps] of GROUPS) {
-    const rail = page.locator('.rail').getByRole('group', { name: title });
+    const rail = page.locator('.rail').getByRole('group', { name: `${title} tools` });
     await expect(rail.locator('a')).toHaveText(apps);
-    const sec = page.locator('section.grp-hub').filter({ has: page.getByRole('heading', { name: title }) });
+    const sec = page.locator('section.grp-hub').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
     await expect(sec.locator('.sub-l span').first()).toHaveText(sub);
     await expect(sec.locator('.origin')).toHaveText(pill);
     await expect(sec.locator('.cards li b')).toHaveText(apps);
@@ -101,6 +106,35 @@ test('the left list and the hub group the apps under three headings, and each se
     await page.reload();
     for (const o of await page.locator('main .grp-hub .origin').all()) expect(await o.evaluate((e) => getComputedStyle(e).color), scheme).toBe(c);
   }
+});
+
+test('the phone preview button is there as on the portfolio: it frames this page at phone, Android and tablet widths, and Escape goes back', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./#/release-gate');
+  const b = page.getByRole('button', { name: 'Preview on a phone' });
+  await expect(b).toBeVisible();
+  await b.click();
+  await expect(page.getByRole('button', { name: 'Back to desktop view' })).toBeVisible();
+  const frame = page.locator('#devpane iframe');
+  expect(await frame.evaluate((e) => e.clientWidth)).toBe(390);
+  await page.getByRole('button', { name: /^Tablet/ }).click();
+  expect(await frame.evaluate((e) => e.clientWidth)).toBe(820);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#devpane')).toHaveCount(0);
+  await expect(b).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(b, 'a phone-sized window has nothing to preview').toBeHidden();
+});
+
+test('the footer is right-aligned and the header, left list and page start where the portfolio puts them', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  const f = await page.locator('footer.foot p').boundingBox();
+  expect(Math.round(f.x + f.width), 'the copyright ends at the right edge of the 1160px column').toBe(1220 - 24);
+  const box = async (sel) => page.locator(sel).first().boundingBox();
+  expect(Math.round((await box('header.site')).height)).toBe(68);
+  expect(Math.round((await box('.rail')).y), 'the list sits 90px from the top like the portfolio').toBe(90);
+  expect(Math.round((await box('.rail .item')).y)).toBe(114);
 });
 
 test('the Workbench heading lines up with the first item in the left list, as on the portfolio', async ({ page }) => {
@@ -142,10 +176,10 @@ test('a header and a flat left list like the portfolio, one title, and a footer 
   // Portfolio comes first, then Workbench, then the apps; the rail has no About and no info button; its three group headings are checked in their own test.
   const y = async (name) => (await page.locator('.rail').getByText(name, { exact: true }).first().boundingBox()).y;
   expect(await y('Portfolio')).toBeLessThan(await y('Workbench'));
-  expect(await y('Workbench')).toBeLessThan(await y('Release Gate'));
+  expect(await y('Workbench')).toBeLessThan(await y('Release Triage'));
   await expect(page.locator('.rail').getByText('About')).toHaveCount(0);
   await expect(page.locator('h1')).toHaveCount(1);
-  const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && !e.closest('.rail') && !e.closest('.prov') && e.textContent.includes('Release Triage')).length);
+  const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && !e.closest('.rail') && e.textContent.includes('Release Triage')).length);
   expect(shown).toBe(1);
   await expect(page.locator('.crumbs')).toContainText('Workbench');
   await expect(page.locator('body')).not.toContainText('Saved on this device only');
@@ -315,16 +349,16 @@ test('every card in the hub opens an app in this tab; nothing in the cards leave
   expect(hrefs.every((h) => /^#\//.test(h)), hrefs.join(' ')).toBe(true);
 });
 
-test('the header has the same icons as the portfolio: email behind a sum, four links, and the theme (no info button)', async ({ page }) => {
+test('the header has the same icons as the portfolio: email behind a sum, four links, the phone preview, and the theme (no info button)', async ({ page }) => {
   await page.goto('./');
   const icons = page.locator('header .icon-btn');
-  await expect(icons).toHaveCount(6);
+  await expect(icons).toHaveCount(7);
   for (const [name, href] of [['LinkedIn', 'https://www.linkedin.com/in/iqrar-rizvi'], ['Instagram', 'https://www.instagram.com/iqrar.rizvi.ai/'], ['X', 'https://x.com/iqrar_rizvi_ai'], ['GitHub', 'https://github.com/rizvihiqrar']]) {
     const a = page.locator('header').getByRole('link', { name: new RegExp(`^${name}`) });
     await expect(a, name).toHaveAttribute('href', href);
     await expect(a, name).toHaveAttribute('target', '_blank');
   }
-  for (let i = 0; i < 6; i += 1) { const b = await icons.nth(i).boundingBox(); expect(b.width, `icon ${i}`).toBeGreaterThanOrEqual(40); }
+  for (let i = 0; i < 7; i += 1) { const b = await icons.nth(i).boundingBox(); expect(b.width, `icon ${i}`).toBeGreaterThanOrEqual(40); }
   await expect(page.locator('body')).not.toContainText('@gmail.com');
   await page.getByRole('button', { name: 'Show email address' }).click();
   const q = await page.getByLabel(/What is/).evaluate((e) => e.labels[0].textContent);
