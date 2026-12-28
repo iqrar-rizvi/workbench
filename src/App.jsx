@@ -19,7 +19,7 @@ import { META as deliveryMeta } from './apps/delivery-metrics/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
 export const HUB = 'Workbench';
-export const NOTE = 'Built with Claude and reviewed by me, using invented examples. Nothing you enter leaves this device. Small tools that go with my training, enablement and testing work, each backed by tests for every rule it applies.';
+export const NOTE = 'Built with Claude and reviewed by me using invented examples; nothing you enter leaves this device. Small tools paired with my training, enablement, and QA work, each backed by rule tests.';
 
 const Icon = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{d}</svg>;
 const SOCIAL = [
@@ -120,7 +120,7 @@ const ICONS = {
 // The first three apps are parked: their code is kept in /archive and nothing here imports it.
 const APPS = [
   { section: 'support', meta: routerMeta, Comp: Router, menu: 'Escalation Router', blurb: 'Test where support tickets go, and why.', chips: ['Ticket', 'Rules', 'Route'], out: 'Exports', outValue: '.md' },
-  { section: 'ops', meta: enrichMeta, Comp: Enrichment, menu: 'Alert Enrichment', blurb: 'Add the customer, plan and recent tickets to an alert.', chips: ['Alert', 'Customer', 'Tickets'], out: 'Exports', outValue: '.md' },
+  { section: 'ops', meta: enrichMeta, Comp: Enrichment, menu: 'Alert Enrichment', blurb: 'Add the customer, plan, and recent tickets to an alert.', chips: ['Alert', 'Customer', 'Tickets'], out: 'Exports', outValue: '.md' },
   { section: 'ops', meta: deliveryMeta, Comp: DeliveryMetrics, menu: 'AI Delivery Metrics', blurb: 'Compare delivery numbers for changes with and without AI help.', chips: ['Changes', 'Numbers', 'Compare'], out: 'Exports', outValue: '.md' },
   { section: 'support', meta: claimMeta, Comp: ClaimFinder, menu: 'Repeated Claim Finder', blurb: 'Find claims your docs repeat, and the copies that drifted.', chips: ['Pages', 'Claims', 'Drift'], out: 'Exports', outValue: '.md' },
   { section: 'ops', meta: omitMeta, Comp: OmittedSteps, menu: 'Omitted-Step Finder', blurb: 'Find pages that promise an outcome but leave out a step.', chips: ['Claims', 'Pages', 'Steps'], out: 'Exports', outValue: '.md' },
@@ -132,7 +132,7 @@ const APPS = [
 // The three groups, in the order they show in the left list and on the hub. The pill says where the work comes from, as on the portfolio.
 const SECTIONS = [
   { id: 'release', title: 'Release', sub: 'Check a release, brief it, and plan its tests.', origin: 'Portfolio', order: ['release-triage', 'release-gate', 'release-test-plan'] },
-  { id: 'support', title: 'Support', sub: 'Route support tickets and find repeated claims.', origin: 'Real workflows', order: ['escalation-router', 'claim-finder'] },
+  { id: 'support', title: 'Support', sub: 'Route support tickets and find repeated claims.', origin: 'Portfolio', order: ['escalation-router', 'claim-finder'] },
   { id: 'ops', title: 'Ops & AI', sub: 'Enrich alerts, find missing steps, and compare delivery numbers.', origin: 'Portfolio', order: ['alert-enrichment', 'omitted-steps', 'delivery-metrics'] },
 ].map((g) => ({ ...g, apps: APPS.filter((a) => a.section === g.id).sort((a, b) => g.order.indexOf(a.meta.slug) - g.order.indexOf(b.meta.slug)) }));
 
@@ -197,7 +197,7 @@ export default function App() {
 
       <main id="main">
         {!app && <h1 className="page-h" tabIndex={-1}>{title}</h1>}
-        {!app && !parked && !unknown && <p className="sub-l"><span>{APPS.length} browser tools · nothing you enter leaves this device</span><span className="live"><i aria-hidden="true" />Runs locally</span></p>}
+        {!app && !parked && !unknown && <p className="sub-l"><span>{APPS.length} browser tools · zero data uploaded</span><span className="live"><i aria-hidden="true" />Runs locally</span></p>}
         {!app && !parked && !unknown && <p className="prov-note">{NOTE}</p>}
         {parked ? (
             <section className="card" data-testid="parked">

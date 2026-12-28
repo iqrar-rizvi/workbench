@@ -244,8 +244,9 @@ main .sub-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0
 .cards a{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:20px 20px 16px;text-align:left}
 .cards b{font-size:19px;margin:0 0 4px}
 .cards .d{font-size:15px;line-height:1.45;color:var(--text-2);margin:0 0 14px}
-.cards .strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;margin:0 0 16px;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--page);font:500 12.5px/1 var(--mono);color:var(--text-2)}
-.cards .strip .chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2)}
+.cards .strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;margin:0 0 16px;padding:0;font:500 12.5px/1 var(--mono);color:var(--text-2)}
+.cards .strip .chip{display:inline-flex;align-items:center;padding:4px 9px;border:1px solid var(--hair);border-radius:999px;font-size:12.5px;color:var(--text-2)}
+.cards .strip .chip i{display:none}
 .cards .strip i{font-style:normal;color:var(--text-3);font-size:12.5px}
 .cards .strip .go-v{color:var(--yes);font:700 12.5px/1 var(--mono)}
 .cards .meta{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:auto;padding-top:12px;border-top:1px solid var(--hair)}
@@ -465,3 +466,6 @@ html.dv-on{overflow:hidden}
 #devpane .dstage{flex:1;min-height:0;width:100%;display:flex;justify-content:center;background:var(--card);border-radius:14px;padding:14px;box-sizing:border-box;overflow:hidden}
 #devpane .dframe{height:calc(100% - 16px);max-width:100%;border:8px solid var(--text-2);border-radius:28px;background:var(--page);box-sizing:content-box;display:block}
 @media print{#device,#devpane{display:none}}
+
+/* wide screens: the three-tool sections use three columns, the two-tool section keeps its two cards the same width (2026-12-28) */
+@media(min-width:1280px){.grp-hub .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
