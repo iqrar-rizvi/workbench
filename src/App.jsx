@@ -10,6 +10,8 @@ import Router from './apps/escalation-router/App.jsx';
 import { META as routerMeta } from './apps/escalation-router/logic.mjs';
 import ClaimFinder from './apps/claim-finder/App.jsx';
 import { META as claimMeta } from './apps/claim-finder/logic.mjs';
+import Enrichment from './apps/alert-enrichment/App.jsx';
+import { META as enrichMeta } from './apps/alert-enrichment/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
 export const HUB = 'Workbench';
@@ -32,6 +34,7 @@ const APPS = [
   { meta: planMeta, Comp: TestPlan, menu: 'Release Test Plan', blurb: 'Paste release notes to get a regression checklist.', chips: ['Notes', 'Areas', 'Checks'], out: 'Exports', outValue: '.md' },
   { meta: routerMeta, Comp: Router, menu: 'Escalation Router', blurb: 'Test where support tickets go, and why.', chips: ['Ticket', 'Rules', 'Route'], out: 'Exports', outValue: '.md' },
   { meta: claimMeta, Comp: ClaimFinder, menu: 'Repeated Claim Finder', blurb: 'Find claims your docs repeat, and the copies that drifted.', chips: ['Pages', 'Claims', 'Drift'], out: 'Exports', outValue: '.md' },
+  { meta: enrichMeta, Comp: Enrichment, menu: 'Alert Enrichment', blurb: 'Add the customer, plan and recent tickets to an alert.', chips: ['Alert', 'Customer', 'Tickets'], out: 'Exports', outValue: '.md' },
 ];
 
 // Routes of parked apps show a calm page instead of a blank one or an error.
