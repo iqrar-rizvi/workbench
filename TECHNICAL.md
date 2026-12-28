@@ -24,6 +24,7 @@ tests/triage.spec.js               the checklist rules, the screen, accessibilit
 tests/plan.spec.js                 Release Test Plan: reading the notes, matching areas, the area list, the checks, the Markdown, the screen (62 runs on two browsers)
 tests/router.spec.js              Escalation Router: the rules, loops, overlaps, missing fields, the rules check, the screen (86 runs on two browsers)
 tests/alert.spec.js               Alert Enrichment: finding the customer, severity, response time, recent tickets, the first step, the tables, the screen (see the test count in CI)
+tests/delivery.spec.js            AI Delivery Metrics: reading the table, the medians, the words, small groups, the screen (see the test count in CI)
 tests/omitted.spec.js             Omitted-Step Finder: the claims list, reading pages, word matching, links, the findings, limits, the screen (see the test count in CI)
 tests/claims.spec.js              Repeated Claim Finder: reading pages, repeated and drifted claims, limits, the screen (see the test count in CI)
 tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the About drawer (Esc, backdrop, Close, focus back), install, accessibility, phone width, no outgoing requests
@@ -95,6 +96,14 @@ A page covers a step when one of its lines holds every word of the `Needs:` phra
 Each page that makes a claim lists every step as Covered, Covered by a link to the page, or Missing. Pages with more missing steps come first, then by name. Two pages with one name stay apart as Name (2); a claim no page makes says so and has no findings.
 
 Limits: it checks words on a line, not meaning, so a page can use the words without explaining the step. Fenced code is read like any other line, and reference-style links are not followed. Up to 30 pages of 60,000 characters are read. The same algorithm runs as `scripts/omitted-steps.js` in the playbook repository against the same saved cases.
+
+## How AI Delivery Metrics Decides
+
+The table is read from a header row, comma or tab separated (the first line decides). Each header is matched by its words, in any order: AI-assisted by "ai", days to merge by "days" or "merge", review rounds by "review" or "round", lines changed by "lines" or "size", fixed within 7 days by "fixed", "fail" or "revert". AI-assisted and days to merge are needed; a missing optional column is said and that number is not shown. A row is ignored, and counted, when its AI-assisted cell is not yes, y, true, 1, no, n, false or 0, or its days to merge is not a plain number. Up to 500 rows are read.
+
+For each group (AI-assisted and not) the page gives the number of changes and the middle value (median) of days to merge, review rounds and lines changed, and the share of changes marked fixed within 7 days among the rows that say yes or no. A blank optional cell is left out, never counted as zero. The median of an even count is the mean of the two centre values.
+
+Each number gets a word: Lower, Higher, or About the same when the two values are equal or within 10% of the larger. A group with fewer than 5 changes is shown but not compared, and the notes name it. The page never says AI is the cause: it says the numbers describe the pasted changes and do not show why the groups differ. Commas inside a cell are not supported (a title with a comma shifts the columns, so paste tab-separated). A column named Reverted or Failed is not used, because yes would mean the bad outcome. A number is compared only when each group has at least 5 rows that have it. Limits: it reads only what is pasted, and it cannot tell which changes used AI, since that column is the person's own marking.
 
 ## Parked Apps
 
