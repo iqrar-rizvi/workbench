@@ -77,7 +77,9 @@ test('there is no info button in the header; the note and what the tool is sit o
   await expect(page.getByRole('button', { name: /About/ })).toHaveCount(0);
   await expect(page.locator('.page-head h1')).toHaveText('Release Triage');
   await expect(page.locator('.page-head .sub')).toBeVisible();
-  await expect(page.locator('.meta-row')).toContainText('Zero data sent · Local only');
+  await expect(page.locator('.meta-row .live')).toHaveCount(0);
+  await expect(page.locator('.page-head .intro')).toBeVisible();
+  expect(await page.locator('.page-head .intro').evaluate((e) => e.getBoundingClientRect().width)).toBeGreaterThan(800);
   expect(await page.locator('.page-head').evaluate((e) => e.getBoundingClientRect().y)).toBeLessThan(await page.locator('.bar').evaluate((e) => e.getBoundingClientRect().y));
   await expect(page.getByRole('link', { name: /How it decides/ })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/apps/release-triage/');
   await expect(page.getByRole('link', { name: 'Release-to-Knowledge-Base Workflow' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/enablement/release-to-kb/');
