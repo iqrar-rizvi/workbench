@@ -11,8 +11,8 @@ test('the hub shows no parked app, no card and no broken link', async ({ page })
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|\bwip\b|work in progress|\bdraft(?! a triage brief)/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only (Applecroft lives on the portfolio, not here).
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Overview', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Escalation Router', 'Repeated Claim Finder', 'Alert Enrichment', 'Omitted-Step Finder', 'AI Delivery Metrics']);
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'Overview', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Escalation Router', 'Alert Enrichment', 'AI Delivery Metrics', 'Repeated Claim Finder', 'Omitted-Step Finder', 'Release Gate', 'Release Triage', 'Release Test Plan']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'Workbench', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
 test('the portfolio link goes to the portfolio home page', async ({ page }) => {
@@ -94,10 +94,10 @@ test('on a wide screen the info panel sits in the right corner beside the page, 
   await about.click();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(drawer).toBeHidden();
-  await page.getByRole('button', { name: 'Page info' }).click();
+  await page.getByRole('button', { name: 'About this page' }).click();
   await expect(drawer).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('button', { name: 'Page info' }), 'focus goes back to the button that opened it').toBeFocused();
+  await expect(page.getByRole('button', { name: 'About this page' }), 'focus goes back to the button that opened it').toBeFocused();
   expect(out).toEqual([]);
 });
 
@@ -139,12 +139,12 @@ test('on a narrower screen the info panel slides over a dimmed page and closes w
   await about.click();
   await page.mouse.click(100, 400);
   await expect(drawer, 'a click on the dimmed page closes it').toBeHidden();
-  await page.getByRole('button', { name: 'Page info' }).click();
+  await page.getByRole('button', { name: 'About this page' }).click();
   await page.mouse.click(860, 780);
   await expect(drawer, 'a click in the drawer padding keeps it open').toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(drawer).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Page info' }), 'focus goes back to the button that opened it').toBeFocused();
+  await expect(page.getByRole('button', { name: 'About this page' }), 'focus goes back to the button that opened it').toBeFocused();
   expect(out).toEqual([]);
 });
 
@@ -158,7 +158,7 @@ test('a header and a flat left list like the portfolio, one title, and a footer 
   expect(header.height).toBeLessThan(76);
   // The name and the page sit together at the top left; the theme button is in the icon bar at the top right.
   const crumb = page.locator('header .brand');
-  await expect(crumb).toHaveText('Iqrar Rizvi/Workbench');
+  await expect(crumb).toHaveText('Iqrar Rizvi');
   await expect(crumb.getByRole('link', { name: 'Iqrar Rizvi' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/');
   const brand = await crumb.boundingBox();
   const theme = await page.locator('header .icon-btn').last().boundingBox();
@@ -174,10 +174,12 @@ test('a header and a flat left list like the portfolio, one title, and a footer 
   expect(Math.round((await page.locator('main').boundingBox()).width)).toBe(882);
   expect(Math.round((await page.locator('.rail').boundingBox()).width)).toBe(190);
   await expect(page.locator('.topnav, .side, .tabbar, .toolbar')).toHaveCount(0);
-  // Portfolio and About come first, then the apps.
+  // Portfolio comes first, then Workbench, then the apps; the rail has no About (the info icon in the header opens it) and no small heading.
   const y = async (name) => (await page.locator('.rail').getByText(name, { exact: true }).first().boundingBox()).y;
-  expect(await y('Portfolio')).toBeLessThan(await y('About'));
-  expect(await y('About')).toBeLessThan(await y('Release Triage'));
+  expect(await y('Portfolio')).toBeLessThan(await y('Workbench'));
+  expect(await y('Workbench')).toBeLessThan(await y('Escalation Router'));
+  await expect(page.locator('.rail').getByText('About')).toHaveCount(0);
+  await expect(page.locator('.rail .rail-h')).toHaveCount(0);
   await expect(page.locator('h1')).toHaveCount(1);
   const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && !e.closest('.rail') && e.textContent.includes('Release Triage')).length);
   expect(shown).toBe(1);
@@ -193,7 +195,7 @@ test('the active tool is coral and bold, with the same colour as the portfolio, 
   for (const [scheme, coral] of [['dark', 'rgb(217, 119, 87)'], ['light', 'rgb(180, 83, 47)']]) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('./');
-    const a = page.locator('.rail').getByRole('link', { name: 'Overview' });
+    const a = page.locator('.rail').getByRole('link', { name: 'Workbench' });
     expect(await a.evaluate((e) => getComputedStyle(e).color), scheme).toBe(coral);
     expect(await a.evaluate((e) => Number(getComputedStyle(e).fontWeight))).toBeGreaterThanOrEqual(600);
   }
@@ -221,24 +223,25 @@ test('the hub shows each app as a card: a name, one short line, a preview strip,
   const scrolls = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight);
   if (scrolls) expect(foot.y + foot.height).toBeGreaterThan(800); else expect(Math.abs(800 - (foot.y + foot.height))).toBeLessThan(3);
   const cards = page.locator('.cards li');
-  const tile = cards.first();
+  const byName = (n) => cards.filter({ has: page.locator('b', { hasText: n }) });
+  const tile = byName('Release Triage');
   await expect(tile.locator('svg')).toHaveCount(0);
   await expect(tile.locator('img')).toHaveCount(0);
   await expect(tile.locator('b')).toHaveText('Release Triage');
   await expect(tile.locator('.d')).toHaveText('Paste a changelog to draft a triage brief.');
   await expect(tile.locator('.strip')).toHaveText('Markdown·Prompt');
-  await expect(cards.nth(1).locator('.d')).toHaveText('Check smoke, contract, and a11y for a release call.');
-  await expect(cards.nth(1).locator('.strip')).toHaveText('Smoke·Contract·a11y→GO');
+  await expect(byName('Release Gate').locator('.d')).toHaveText('Check smoke, contract, and a11y for a release call.');
+  await expect(byName('Release Gate').locator('.strip')).toHaveText('Smoke·Contract·a11y→GO');
   await expect(tile.locator('.out')).toHaveText('Exports: .md + prompt');
-  await expect(cards.nth(1).locator('.out')).toHaveText('Verdict: GO / NO-GO');
+  await expect(byName('Release Gate').locator('.out')).toHaveText('Verdict: GO / NO-GO');
   await expect(page.locator('.cards .local'), 'the subheader already says it runs locally').toHaveCount(0);
   await expect(tile.locator('.go')).toHaveText('Open →');
   await expect(page.locator('.lead')).toHaveCount(0);
   // One line each, so the two preview strips sit on the same row.
   const top = async (i) => Math.round((await cards.nth(i).locator('.strip').boundingBox()).y);
-  expect(await top(0)).toBe(await top(1));
+  expect(await top(6)).toBe(await top(7)); // Release Triage and Release Test Plan share a row
   const row = async (i) => { const m = await cards.nth(i).locator('.meta').boundingBox(); return [Math.round(m.y), Math.round(m.height)]; };
-  expect(await row(0)).toEqual(await row(1));
+  expect(await row(6)).toEqual(await row(7));
 });
 
 test('on a phone the panel becomes a strip at the top, and nothing sticks out', async ({ page }) => {
@@ -343,4 +346,33 @@ test('every card in the hub opens an app in this tab; nothing in the cards leave
   await expect(page.locator('.rail ul a[target]'), 'the Tools list in the left panel stays inside Workbench too').toHaveCount(0);
   const hrefs = await page.locator('.cards a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
   expect(hrefs.every((h) => /^#\//.test(h)), hrefs.join(' ')).toBe(true);
+});
+
+test('the header has the same icons as the portfolio: email behind a sum, four links, About, and the theme', async ({ page }) => {
+  await page.goto('./');
+  const icons = page.locator('header .icon-btn');
+  await expect(icons).toHaveCount(7);
+  for (const [name, href] of [['LinkedIn', 'https://www.linkedin.com/in/iqrar-rizvi'], ['Instagram', 'https://www.instagram.com/iqrar.rizvi.ai/'], ['X', 'https://x.com/iqrar_rizvi_ai'], ['GitHub', 'https://github.com/rizvihiqrar']]) {
+    const a = page.locator('header').getByRole('link', { name: new RegExp(`^${name}`) });
+    await expect(a, name).toHaveAttribute('href', href);
+    await expect(a, name).toHaveAttribute('target', '_blank');
+  }
+  for (let i = 0; i < 7; i += 1) { const b = await icons.nth(i).boundingBox(); expect(b.width, `icon ${i}`).toBeGreaterThanOrEqual(40); }
+  await expect(page.locator('body')).not.toContainText('@gmail.com');
+  await page.getByRole('button', { name: 'Show email address' }).click();
+  const q = await page.getByLabel(/What is/).evaluate((e) => e.labels[0].textContent);
+  const [, a, b] = q.match(/(\d+) \+ (\d+)/);
+  await page.getByLabel(/What is/).fill(String(Number(a) + Number(b) + 1));
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Not quite' })).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('@gmail.com');
+  await page.getByLabel(/What is/).fill(String(Number(a) + Number(b)));
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await expect(page.locator('.mailbox .addr')).toContainText('@gmail.com');
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('.mailbox')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Show email address' }), 'focus goes back to the email button').toBeFocused();
+  await page.getByRole('button', { name: 'Show email address' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.mailbox'), 'Escape closes the email panel').toHaveCount(0);
 });
