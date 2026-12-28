@@ -194,9 +194,7 @@ test('one h1, the Claude note, no sideways scroll at 390px, and nothing is sent 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./#/release-triage');
   await expect(page.locator('h1')).toHaveCount(1);
-  await page.getByRole('button', { name: 'About' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Built with Claude');
-  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('aside.prov')).toContainText('Built with Claude');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(out).toEqual([]);
 });
@@ -251,9 +249,8 @@ test('on a phone the panes stack and Copy Markdown stays in reach while the chec
   expect(y).toBeLessThan(80);
 });
 
-test('the About box links to the detail page on the portfolio and to the page the app is based on', async ({ page }) => {
+test('the About strip links to the detail page on the portfolio and to the page the app is based on', async ({ page }) => {
   await page.goto('./#/release-triage');
-  await page.getByRole('button', { name: 'About' }).click();
   await expect(page.getByRole('link', { name: /How it decides/ })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/apps/release-triage/');
   await expect(page.getByRole('link', { name: 'Release-to-Knowledge-Base Workflow' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/enablement/release-to-kb/');
 });

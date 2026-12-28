@@ -14,7 +14,7 @@
 ```
 index.html                         Vite entry
 src/main.jsx                       starts React and registers the service worker
-src/App.jsx                        the shell: a header (Iqrar Rizvi / Workbench, page info and theme), a flat left list (Portfolio, About, the tools), an 882px workspace, a quiet footer line, the launcher (cards with a preview strip), the About slide-over drawer and a small hash router with a parked card and a not-found card
+src/App.jsx                        the shell: a header (Iqrar Rizvi, icons and theme; no info button), a left list (Portfolio, Workbench, then the tools under three group headings: Release Readiness, Support & Incident, Audit & Metrics), an About strip above the footer, an 882px workspace, a quiet footer line, the launcher (cards with a preview strip), the About slide-over drawer and a small hash router with a parked card and a not-found card
 src/ui.jsx                         shared pieces: saved state, theme, copy, the workspace header (breadcrumb with the page title, then the quick actions), score ring
 src/apps/<slug>/                   where a live app goes: logic.mjs (the rules, plain functions) and App.jsx (the screen)
 src/styles.css                     one stylesheet, Light and Dark, the same tokens as the portfolio (Roboto, #0e1013 page, #15181d cards, #232832 hairlines, a coral accent, emerald for pass and go, red for fail)
@@ -27,7 +27,7 @@ tests/alert.spec.js               Alert Enrichment: finding the customer, severi
 tests/delivery.spec.js            AI Delivery Metrics: reading the table, the medians, the words, small groups, the screen (see the test count in CI)
 tests/omitted.spec.js             Omitted-Step Finder: the claims list, reading pages, word matching, links, the findings, limits, the screen (see the test count in CI)
 tests/claims.spec.js              Repeated Claim Finder: reading pages, repeated and drifted claims, limits, the screen (see the test count in CI)
-tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the About drawer (Esc, backdrop, Close, focus back), install, accessibility, phone width, no outgoing requests
+tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the three sections and their pills, the About strip, install, accessibility, phone width, no outgoing requests
 archive/                           the three parked apps: apps/, img/ and tests/apps.spec.js (not built, not run)
 ```
 
@@ -120,7 +120,7 @@ npm run check:contract # the Release Gate cases are the same as the platform pac
 npm test              # builds the site, serves it, and runs the tests in Chromium and Firefox
 ```
 
-The tests cover the hub with no parked app or broken link, each parked route and an unknown one, theme memory, the About drawer, the portfolio look (font, page and card colours, no blue), the install manifest, axe in both themes, 390px width, and that the page sends no request off the device. Each was shown to fail once with its rule broken.
+The tests cover the hub with no parked app or broken link, each parked route and an unknown one, theme memory, the About strip, the portfolio look (font, page and card colours, no blue), the install manifest, axe in both themes, 390px width, and that the page sends no request off the device. Each was shown to fail once with its rule broken.
 
 ## Release Gate and the platform package
 
