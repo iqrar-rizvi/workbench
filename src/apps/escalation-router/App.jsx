@@ -70,7 +70,6 @@ export default function Router() {
         {undo && <button type="button" className="btn ghost small" onClick={restore}>Undo</button>}
         <span className="sr-only" role="status">{undo ? 'Changed. Undo is available for ten seconds.' : ''}</span>
       </Bar>
-      <p className="sub">Check where a ticket goes, and why.</p>
       <div className="split">
         <section className="pane in" aria-labelledby="in">
           <div className="pane-h"><h2 id="in">The Ticket and the Rules</h2></div>

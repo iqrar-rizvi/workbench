@@ -30,7 +30,6 @@ export default function OmittedSteps() {
         {undo && <button type="button" className="btn ghost small" onClick={restore}>Undo</button>}
         <span className="sr-only" role="status">{undo ? 'Changed. Undo is available for ten seconds.' : ''}</span>
       </Bar>
-      <p className="sub">Find the pages that promise an outcome but leave out a step.</p>
       <div className="split">
         <section className="pane in" aria-labelledby="in">
           <div className="pane-h"><h2 id="in">The Claims and the Pages</h2></div>

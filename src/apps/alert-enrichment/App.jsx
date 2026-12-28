@@ -55,7 +55,6 @@ export default function Enrichment() {
         {undo && <button type="button" className="btn ghost small" onClick={restore}>Undo</button>}
         <span className="sr-only" role="status">{undo ? 'Changed. Undo is available for ten seconds.' : ''}</span>
       </Bar>
-      <p className="sub">See who an alert is about, and what to do first.</p>
       <div className="split">
         <section className="pane in" aria-labelledby="in">
           <div className="pane-h"><h2 id="in">The Alert and the Tables</h2></div>

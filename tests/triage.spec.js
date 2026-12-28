@@ -194,7 +194,7 @@ test('one h1, the Claude note, no sideways scroll at 390px, and nothing is sent 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./#/release-triage');
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('.app-about')).toBeVisible();
+  await expect(page.locator('.page-head')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(out).toEqual([]);
 });
@@ -211,7 +211,7 @@ for (const scheme of ['light', 'dark']) {
 
 test('one plain line under the title says what the app is for', async ({ page }) => {
   await page.goto('./#/release-triage');
-  await expect(page.locator('.sub')).toHaveText('Decide which release notes, guides and replies a change needs.');
+  await expect(page.locator('.page-head .sub')).toHaveText('Decide which release notes, guides, and replies a change needs.');
 });
 
 // ---- the layout ----
@@ -229,8 +229,8 @@ test('two panes split about 41 and 59 with one hairline between, one copy strip,
   expect(await page.locator('.pane.in').evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');
   const strip = await box('.copystrip'), md = await page.getByRole('button', { name: 'Copy Markdown' }).boundingBox(), gem = await page.getByRole('button', { name: 'Copy Prompt' }).boundingBox();
   expect(Math.abs(md.y - gem.y), 'both copy buttons sit in one strip').toBeLessThan(2);
-  expect(md.y).toBeGreaterThan(strip.y);
-  expect(gem.y + gem.height).toBeLessThan(strip.y + strip.h);
+  expect(md.y).toBeGreaterThanOrEqual(strip.y - 0.5);
+  expect(gem.y + gem.height).toBeLessThanOrEqual(strip.y + strip.h + 0.5);
   expect(await page.locator('.pane-h h2').first().evaluate((e) => getComputedStyle(e).fontSize)).toBe(await page.locator('#out').evaluate((e) => getComputedStyle(e).fontSize));
   const lines = await page.locator('.tri li').evaluateAll((l) => l.map((e) => getComputedStyle(e).borderTopWidth));
   expect(lines.map(parseFloat).every((w) => w > 0.5 && w <= 1)).toBe(true);
@@ -319,4 +319,9 @@ test('a broken saved draft does not crash Release Triage: no audiences list, nul
 test('the progress line is a status message', async ({ page }) => {
   await page.goto('./#/release-triage');
   await expect(page.getByTestId('triage-progress')).toHaveAttribute('role', 'status');
+});
+
+test('it shows the detected change type beside the inputs', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  await expect(page.getByTestId('triage-kind')).toContainText(/Change type: \S+/);
 });

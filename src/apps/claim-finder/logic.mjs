@@ -6,6 +6,7 @@
 export const META = {
   slug: 'claim-finder',
   title: 'Repeated Claim Finder',
+  sub: 'Find the claims your docs repeat, and the copies that drifted.',
   intro: 'Paste several docs pages and find the sentences that appear on more than one page, and the copies where one page adds a condition the others leave out.',
   how: 'Each page is split into sentences. Two sentences are the same claim when their words match after capitals, punctuation and spacing are ignored. A longer copy that contains a shorter claim plus a condition word (if, unless, only, after, when, within and similar) is a drifted copy. Nothing is sent anywhere.',
   source: { label: 'Success Enablement Playbook', href: 'https://iqrar-rizvi.github.io/enablement/playbook/' },

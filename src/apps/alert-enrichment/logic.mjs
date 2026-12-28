@@ -5,6 +5,7 @@
 export const META = {
   slug: 'alert-enrichment',
   title: 'Alert Enrichment',
+  sub: 'See who an alert is about, and what to do first.',
   intro: 'Paste an alert and see the customer, their plan and response time, their recent tickets and a first step, from two small tables you can edit.',
   how: 'The customer is found by account number first, then by name. Tickets from the last days you choose are listed, and any that share a word with the alert are marked related. The first step comes from the first rule that fits. Nothing is sent anywhere.',
   source: { label: 'Escalation Router', href: 'https://iqrar-rizvi.github.io/apps/escalation-router/' },

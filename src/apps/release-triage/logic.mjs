@@ -3,7 +3,8 @@
 export const META = {
   slug: 'release-triage',
   title: 'Release Triage',
-  intro: 'Paste a short release summary, pick who is affected, and get the release note, KB update, support macro and training note it needs.',
+  sub: 'Decide which release notes, guides, and replies a change needs.',
+  intro: 'Paste a short release summary, pick who is affected, and get the release note, KB update, support macro, and training note it needs.',
   how: 'The checklist follows who is affected and what kind of change it is. Nothing is sent anywhere.',
   source: { label: 'Release-to-Knowledge-Base Workflow', href: 'https://iqrar-rizvi.github.io/enablement/release-to-kb/' },
 };

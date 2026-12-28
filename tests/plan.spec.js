@@ -182,6 +182,7 @@ test.describe('the Release Test Plan screen', () => {
     await expect(page.getByTestId('plan-area').locator('h3')).toHaveText(['Search', 'Reports', 'Export', 'Billing', 'Notifications', 'Sync']);
     await expect(page.getByTestId('plan-progress')).toHaveText(/^0 of \d+ done$/);
     await expect(page.getByTestId('plan-person')).toHaveCount(0);
+    await expect(page.getByTestId('plan-matched').first()).toContainText(/^matched: “.+”$/);
   });
 
   test('RP-21 ticking a check moves the count, and the tick belongs to that one check', async ({ page }) => {
