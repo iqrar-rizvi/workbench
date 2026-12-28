@@ -282,8 +282,8 @@ test('on a phone the verdict stays in view while you fill in the results, and th
   await page.goto('./#/release-gate');
   await expect(page.locator('.verdict-mini')).toBeVisible();
   await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
-  const box = await page.locator('.verdict-mini').boundingBox();
-  expect(box.y, 'pinned at the top of the window').toBeLessThanOrEqual(2);
+  // A sticky bar settles a frame after the scroll on a busy machine, so wait for it instead of reading the box once.
+  await expect.poll(async () => (await page.locator('.verdict-mini').boundingBox()).y, { message: 'pinned at the top of the window' }).toBeLessThanOrEqual(2);
   await expect(page.locator('.verdict-mini')).toContainText(/GO|NO-GO/);
   for (const link of await page.locator('.rail .item').all()) {
     const b = await link.boundingBox();
