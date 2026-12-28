@@ -443,7 +443,7 @@ input::placeholder,textarea::placeholder{color:var(--text-2)}
 .grp-hub .sub-l{margin:0 0 16px}
 main .sub-l .live{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--text-2)}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--yes)}
-.prov-note{margin:0 0 26px;max-width:72ch;font-size:15px;line-height:1.55;color:var(--text-2)}
+.prov-note{margin:0 0 26px;font-size:15px;line-height:1.55;color:var(--text-2)}
 .app-about{margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--hair)}
 .app-about p{margin:0 0 8px;max-width:72ch;font-size:15px;line-height:1.55;color:var(--text-2)}
 .app-about .links{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:0 22px}

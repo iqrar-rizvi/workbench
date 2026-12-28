@@ -399,3 +399,10 @@ test('the page does not scroll smoothly: a button that is still gliding when it 
   await page.goto('./');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
 });
+
+test('the note under the heading runs the full width of the column, in two lines on a desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  const n = await page.locator('main > .prov-note').evaluate((e) => ({ w: Math.round(e.getBoundingClientRect().width), lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) }));
+  expect(n).toEqual({ w: 882, lines: 2 });
+});
