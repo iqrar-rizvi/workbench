@@ -23,6 +23,7 @@ public/                            manifest, service worker, icons
 tests/triage.spec.js               the checklist rules, the screen, accessibility, phone width, no outgoing requests
 tests/plan.spec.js                 Release Test Plan: reading the notes, matching areas, the area list, the checks, the Markdown, the screen (62 runs on two browsers)
 tests/router.spec.js              Escalation Router: the rules, loops, overlaps, missing fields, the rules check, the screen (86 runs on two browsers)
+tests/claims.spec.js              Repeated Claim Finder: reading pages, repeated and drifted claims, limits, the screen (see the test count in CI)
 tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the About drawer (Esc, backdrop, Close, focus back), install, accessibility, phone width, no outgoing requests
 archive/                           the three parked apps: apps/, img/ and tests/apps.spec.js (not built, not run)
 ```
@@ -54,6 +55,16 @@ A rule fits when the ticket is at its tier (names compared without regard to cas
 `checkRules` looks at the rules alone: a rule with nowhere to send, a rule hidden by an earlier rule (the earlier one fits everything the later one fits, with keywords compared as word starts), and a possible loop (following the tiers named by the rules leads back to the start). Keywords match the start of a word, as in Release Test Plan, so a keyword such as down also fits download; the starter rules use "is down" for that reason.
 
 Limits, said on the page when they apply: 30 rules, 20 keywords a rule, 40 characters a keyword, 30 characters a tier name, 2,000 characters of ticket. A saved draft that was edited by hand or is broken still opens, and rows with a missing or repeated id are given fresh ones.
+
+## How Repeated Claim Finder Decides
+
+One box holds every page; a line such as `=== Sign-in guide ===` starts a page, and text before the first such line is a page of its own. Each page is read as sentences: front matter, headings, fenced code and table rules are skipped, list and checkbox marks come off, a link keeps its text, a table row is read cell by cell, and a full stop after e.g., i.e., Dr., Mr., Mrs. or approx. does not end a sentence, and a sentence under four words is ignored. A line of three or more equals signs with no name is an underline, not a page.
+
+Two sentences are the same claim when their words match after capitals, punctuation, Markdown marks and spacing are ignored (a letter or digit in any language is a word character). A sentence repeated on one page is one claim on that page. A claim on two or more pages is a repeated claim.
+
+A drifted copy is a longer sentence on another page whose words contain the shorter claim, in the same order, plus at most eight extra words, at least one of which is a condition word or phrase (if, unless, only, after, before, when, once, until, within, except, provided, while, never, always, at least, at most, no more than, no longer). The report names the extra words. A phrase such as at least counts when its words are added together. Extra words with no condition word are not drift, and a reordered sentence is not a copy. Findings are sorted drifted first. The tool compares words, not meaning, so a claim reworded in different words is not found.
+
+Limits, said on the page when they apply: 30 pages, 60,000 characters a page, 800 sentences. The same algorithm runs as `scripts/repeated-claims.js` in the success-enablement-playbook repository, read-only, against the same saved cases.
 
 ## Parked Apps
 

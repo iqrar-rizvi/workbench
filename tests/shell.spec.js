@@ -6,12 +6,12 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Workbench');
-  await expect(page.locator('.cards li')).toHaveCount(4);
+  await expect(page.locator('.cards li')).toHaveCount(5);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|\bwip\b|work in progress|\bdraft(?! a triage brief)/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only (Applecroft lives on the portfolio, not here).
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'All Tools', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Escalation Router']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'All Tools', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Escalation Router', 'Repeated Claim Finder']);
   await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'All Tools', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
@@ -29,7 +29,7 @@ for (const slug of PARKED) {
     await expect(page.getByTestId('not-found')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to Workbench' }).click();
     await expect(page.locator('h1')).toHaveText('Workbench');
-    await expect(page.locator('.cards li')).toHaveCount(4);
+    await expect(page.locator('.cards li')).toHaveCount(5);
   });
 }
 
@@ -214,7 +214,9 @@ test('the hub shows each app as a card: a name, one short line, a preview strip,
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
   const foot = await page.locator('.foot').boundingBox();
-  expect(Math.abs(800 - (foot.y + foot.height))).toBeLessThan(3);
+  // The footer never floats above the bottom of the screen. Up to four cards it sits exactly there; with more, the page scrolls and it is below.
+  const scrolls = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight);
+  if (scrolls) expect(foot.y + foot.height).toBeGreaterThan(800); else expect(Math.abs(800 - (foot.y + foot.height))).toBeLessThan(3);
   const cards = page.locator('.cards li');
   const tile = cards.first();
   await expect(tile.locator('svg')).toHaveCount(0);
@@ -333,7 +335,7 @@ test('after Clear both tools say what to type, in the input and in the result pa
 
 test('every card in the hub opens an app in this tab; nothing in the cards leaves Workbench', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.cards a')).toHaveCount(4);
+  await expect(page.locator('.cards a')).toHaveCount(5);
   await expect(page.locator('.cards a[target]')).toHaveCount(0);
   await expect(page.locator('.rail ul a[target]'), 'the Tools list in the left panel stays inside Workbench too').toHaveCount(0);
   const hrefs = await page.locator('.cards a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
