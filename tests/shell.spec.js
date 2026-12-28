@@ -66,7 +66,7 @@ test('there is no info button in the header; the note and what the tool is sit o
   await expect(page.getByRole('button', { name: /About/ })).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const note = page.locator('main > .prov-note');
-  await expect(note).toHaveText('Built with Claude and reviewed by me, using invented examples. Nothing you enter leaves this device. Small tools that go with my training, enablement and testing work, each backed by tests for every rule it applies.');
+  await expect(note).toHaveText('Built with Claude and reviewed by me using invented examples; nothing you enter leaves this device. Small tools paired with my training, enablement, and QA work, each backed by rule tests.');
   await expect(page.getByText('About the Workbench')).toHaveCount(0);
   await expect(page.locator('footer.foot')).not.toContainText('Built with Claude');
   const y = async (l) => (await l.boundingBox()).y;
@@ -87,7 +87,7 @@ test('the left list and the hub group the apps under three headings, and each se
   // The same three groups, labels and order as the Workbench card on the portfolio's Projects section.
   const GROUPS = [
     ['Release', 'Check a release, brief it, and plan its tests.', 'Portfolio', ['Release Triage', 'Release Gate', 'Release Test Plan']],
-    ['Support', 'Route support tickets and find repeated claims.', 'Real workflows', ['Escalation Router', 'Repeated Claim Finder']],
+    ['Support', 'Route support tickets and find repeated claims.', 'Portfolio', ['Escalation Router', 'Repeated Claim Finder']],
     ['Ops & AI', 'Enrich alerts, find missing steps, and compare delivery numbers.', 'Portfolio', ['Alert Enrichment', 'Omitted-Step Finder', 'AI Delivery Metrics']],
   ];
   await expect(page.locator('.rail .rail-h')).toHaveText(GROUPS.map((g) => g[0]));
@@ -204,7 +204,7 @@ test('the hub heading has the portfolio pattern: a heading, a one-line subheader
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Workbench');
   const sub = page.locator('main > .sub-l');
-  await expect(sub.locator('span').first()).toHaveText('8 browser tools · nothing you enter leaves this device');
+  await expect(sub.locator('span').first()).toHaveText('8 browser tools · zero data uploaded');
   await expect(sub.locator('.live')).toHaveText('Runs locally');
   await expect(sub.locator('.origin'), 'no pill under the Workbench heading').toHaveCount(0);
   const dot = sub.locator('.live i');
@@ -405,4 +405,19 @@ test('the note under the heading runs the full width of the column, in two lines
   await page.goto('./');
   const n = await page.locator('main > .prov-note').evaluate((e) => ({ w: Math.round(e.getBoundingClientRect().width), lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) }));
   expect(n).toEqual({ w: 882, lines: 2 });
+});
+
+test('the hub grid: three columns for the three-tool sections on a wide screen, the two-tool section keeps the same card width, two columns below that', async ({ page }) => {
+  const box = async (n) => page.locator('.cards li').filter({ has: page.locator('b', { hasText: n }) }).boundingBox();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  const [a, b, c, d, e] = [await box('Release Triage'), await box('Release Gate'), await box('Release Test Plan'), await box('Escalation Router'), await box('Repeated Claim Finder')];
+  expect([Math.round(a.y), Math.round(b.y)]).toEqual([Math.round(c.y), Math.round(c.y)]);
+  expect(Math.round(d.width)).toBe(Math.round(a.width));
+  expect(Math.round(e.width)).toBe(Math.round(a.width));
+  expect(Math.round(d.y)).toBe(Math.round(e.y));
+  await page.setViewportSize({ width: 1100, height: 900 });
+  const [f, g, h] = [await box('Release Triage'), await box('Release Gate'), await box('Release Test Plan')];
+  expect(Math.round(f.y)).toBe(Math.round(g.y));
+  expect(h.y).toBeGreaterThan(f.y + f.height - 1);
 });
