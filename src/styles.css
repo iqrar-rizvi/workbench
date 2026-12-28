@@ -498,3 +498,10 @@ html.dv-on{overflow:hidden}
 .arearows .btn.quiet:hover:not(:disabled){color:var(--text);border-color:var(--hair)}
 .loadrow{margin-top:6px}
 .field .loadrow+.hint,.field .loadrow+.loadnote{margin-top:4px}
+
+/* header layout v2: intro under the title, the one-line subtitle with the actions on its right, links below */
+.page-head .intro{margin:0 0 14px;color:var(--text-2);font-size:15px;line-height:1.55}
+.head-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 4px}
+.head-row .sub{margin:0;flex:1 1 280px}
+.head-row .bar{margin:0;flex:0 1 auto;min-width:0}
+@media(max-width:700px){.head-row .bar{flex-basis:100%}}

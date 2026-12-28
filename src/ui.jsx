@@ -59,14 +59,16 @@ export function Bar({ meta, children }) {
     <>
       <header className="page-head">
         <h1 tabIndex={-1}>{meta.title}</h1>
-        <p className="sub">{meta.sub}</p>
+        {meta.intro && <p className="intro">{meta.intro} {meta.how}</p>}
+        <div className="head-row">
+          <p className="sub">{meta.sub}</p>
+          <div className="bar"><div className="actions" role="group" aria-label="Quick actions">{children}</div></div>
+        </div>
         <p className="meta-row">
-          <span className="live"><i aria-hidden="true" />Zero data sent · Local only</span>
-          <a href={`${SITE}/apps/${meta.slug}/`} target="_blank" rel="noopener">How it decides <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
+          <a href={`${SITE}/apps/${meta.slug}/`} target="_blank" rel="noopener">How it decides, how it was checked and its limits <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
           <a href={meta.source.href} target="_blank" rel="noopener">Based on {meta.source.label} <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
         </p>
       </header>
-      <div className="bar"><div className="actions" role="group" aria-label="Quick actions">{children}</div></div>
     </>
   );
 }
