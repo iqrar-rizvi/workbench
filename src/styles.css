@@ -427,7 +427,8 @@ input::placeholder,textarea::placeholder{color:var(--text-2)}
 .rulerows li>.btn{justify-self:start}
 .verdictline{margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid var(--hair);background:var(--card);font-size:15px}
 .verdictline[data-end=none],.verdictline[data-end=stays]{border-color:var(--success)}
-.verdictline[data-end=loop]{border-color:var(--accent)}
+.verdictline[data-end=loop],.verdictline[data-drift=yes]{border-color:var(--accent)}
+.verdictline[data-drift=no]{border-color:var(--success)}
 .route{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:0;justify-items:start}
 .route li{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 22px}
 .route li:last-child{padding-bottom:0}
@@ -448,3 +449,6 @@ input::placeholder,textarea::placeholder{color:var(--text-2)}
 .also summary:focus-visible{outline:3px solid var(--focus);outline-offset:1px;border-radius:6px}
 .also ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--text-2)}
 @media(max-width:560px){.rulerows li{grid-template-columns:minmax(0,1fr)}}
+
+/* Repeated Claim Finder */
+.field textarea.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5}
