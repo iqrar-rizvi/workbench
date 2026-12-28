@@ -24,7 +24,6 @@ export default function Triage() {
         {undo && <button type="button" className="btn ghost small" onClick={restore}>Undo</button>}
         <span className="sr-only" role="status">{undo ? 'Changed. Undo is available for ten seconds.' : ''}</span>
       </Bar>
-      <p className="sub">Decide which release notes, guides and replies a change needs.</p>
       <div className="split">
         <section className="pane in" aria-labelledby="in">
           <div className="pane-h"><h2 id="in">The Release</h2></div>
@@ -42,12 +41,14 @@ export default function Triage() {
               ))}
             </div>
             </fieldset>
+            {r.kind && <p className="detected" data-testid="triage-kind">Change type: <b>{r.kind.label}</b></p>}
           </div>
         </section>
 
         <section className="pane out" aria-labelledby="out">
           <div className="pane-h">
             <h2 id="out">The Checklist</h2>
+            {r.state === 'ready' && <span className="progress-pill" role="status" data-testid="triage-progress">{r.todo.filter((i) => done[i.id]).length} of {r.todo.length} done</span>}
             <span role="status" className="saved">{copied}</span>
           </div>
           <div className="copystrip" role="group" aria-label="Copy">
@@ -67,7 +68,6 @@ export default function Triage() {
           {r.state === 'ready' && (
             <div data-testid="triage-result">
               <p className="hint" data-testid="triage-status">{r.kind.label} · Affects {r.picked.join(', ')}</p>
-              <p className="hint progress" role="status" data-testid="triage-progress">{r.todo.filter((i) => done[i.id]).length} of {r.todo.length} done</p>
               <ul className="tri">
                 {r.todo.map((i) => (
                   <li key={i.id} data-needed="true" data-testid={`triage-${i.id}`}>

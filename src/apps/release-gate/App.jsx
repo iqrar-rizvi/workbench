@@ -92,7 +92,6 @@ export default function Gate() {
         {undo && <button type="button" className="btn ghost small" onClick={restore}>Undo</button>}
         <span className="sr-only" role="status">{undo ? 'Changed. Undo is available for ten seconds.' : ''}</span>
       </Bar>
-      <p className="sub">Decide if a release can ship, and say why not.</p>
       <div className="split">
         {r.state === 'ready' && <div className={`verdict-mini ${r.go ? 'go' : 'nogo'}`} aria-hidden="true"><b>{r.go ? 'GO' : 'NO-GO'}</b><span>{r.version} · {r.blocking.length} blocking</span></div>}
         <section className="pane in" aria-labelledby="in">
@@ -145,6 +144,7 @@ export default function Gate() {
               {msg.perf?.note && <p className="hint loadnote" role="status" data-testid="note-perf">{msg.perf.note}</p>}
               {msg.perf?.error && <p className="hint loaderr" role="alert" data-testid="error-perf">{msg.perf.error}</p>}
             </div>
+            <p className="policy-line" data-testid="policy-line">{badPolicy ? 'Policy: fix the limits below to see it.' : `Policy: ${asNumber(s.maxFailed, 0)} failed, up to ${asNumber(s.maxFlaky, 1)} on retry, all three checks required (a check that did not run blocks).`}</p>
             <details className="policy" ref={policy}>
               <summary>Policy limits{custom ? <em className="custom">Custom</em> : null}</summary>
               <p className="hint">What the policy allows. Blank uses the usual policy.</p>
@@ -191,7 +191,7 @@ export default function Gate() {
               {sources.length > 0 && <p className="hint" data-testid="gate-sources">Read from files: {sources.map((x) => `${x.check}: ${x.name}${x.edited ? ' (changed by hand)' : ''}`).join('; ')}.</p>}
               <fieldset className="decision" data-testid="decision">
                 <legend>The Decision</legend>
-                <p className="hint">The gate gives a verdict; a person decides. The record keeps who, when and why.</p>
+                <p className="hint">The gate gives a verdict; a person decides. The record keeps who, when, and why.</p>
                 <div className="field"><label htmlFor="by">Decided by</label><input id="by" type="text" autoComplete="name" value={dec.by} onChange={(e) => editDec({ by: e.target.value })} {...(decErr?.field === 'by' ? { 'aria-invalid': 'true', 'aria-describedby': 'dec-error' } : {})} /></div>
                 <div className="field who" role="radiogroup" aria-label="Decision" {...(decErr?.field === 'decision' ? { 'aria-describedby': 'dec-error' } : {})}>
                   <label className="radio"><input type="radio" name="decision" value="ship" checked={dec.decision === 'ship'} onChange={() => editDec({ decision: 'ship' })} /> Ship</label>

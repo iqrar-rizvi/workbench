@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useTheme, useCopy } from './ui.jsx';
+import { useTheme, useCopy, SITE } from './ui.jsx';
+export { SITE };
 import Triage from './apps/release-triage/App.jsx';
 import { META as triageMeta } from './apps/release-triage/logic.mjs';
 import Gate from './apps/release-gate/App.jsx';
@@ -17,7 +18,6 @@ import { META as omitMeta } from './apps/omitted-steps/logic.mjs';
 import DeliveryMetrics from './apps/delivery-metrics/App.jsx';
 import { META as deliveryMeta } from './apps/delivery-metrics/logic.mjs';
 
-export const SITE = 'https://iqrar-rizvi.github.io';
 export const HUB = 'Workbench';
 export const NOTE = 'Built with Claude and reviewed by me using invented examples; nothing you enter leaves this device. Small tools paired with my training, enablement, and QA work, each backed by rule tests.';
 
@@ -211,19 +211,7 @@ export default function App() {
               <p>There is no app at <code>#/{slug}</code>. Pick one from the menu, or go back to the hub.</p>
               <div className="row"><a className="btn" href="#/">Back to Workbench</a></div>
             </section>
-          ) : app ? (
-            <>
-              <section className="app-about" aria-label={`About ${app.meta.title}`}>
-                <p>{app.meta.intro}</p>
-                <p>{app.meta.how}</p>
-                <ul className="links">
-                  <li><a href={`${SITE}/apps/${app.meta.slug}/`}>How it decides, how it was checked and its limits <span aria-hidden="true">↗</span></a></li>
-                  <li><a href={app.meta.source.href}>Based on {app.meta.source.label} <span aria-hidden="true">↗</span></a></li>
-                </ul>
-              </section>
-              <app.Comp />
-            </>
-          ) : (
+          ) : app ? <app.Comp /> : (
             APPS.length ? (
               <>
                 {SECTIONS.map((g) => (

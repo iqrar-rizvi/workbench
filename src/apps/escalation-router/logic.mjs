@@ -6,6 +6,7 @@
 export const META = {
   slug: 'escalation-router',
   title: 'Escalation Router',
+  sub: 'Check where a ticket goes, and why.',
   intro: 'Test where support tickets go: write the routing rules as a table, enter a ticket, and see the route, the rule that decided each step, and any rule that also fit.',
   how: 'Rules are read from the top. A rule fits when the ticket is at its tier, at least as severe, on its plan, and mentions one of its keywords. The first rule that fits decides. Nothing is sent anywhere.',
   source: { label: 'Release Gate', href: 'https://iqrar-rizvi.github.io/apps/release-gate/' },

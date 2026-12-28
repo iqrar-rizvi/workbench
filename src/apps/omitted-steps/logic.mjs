@@ -7,6 +7,7 @@
 export const META = {
   slug: 'omitted-steps',
   title: 'Omitted-Step Finder',
+  sub: 'Find the pages that promise an outcome but leave out a step.',
   intro: 'Say what each outcome needs, paste your docs pages, and see which pages promise the outcome but leave out a step.',
   how: 'A claim is a When line and one or more Needs lines. A page makes the claim when one line of it has all the words of the When line. It covers a step when one of its lines has all the words of the Needs line, or when it links to a page that does. Nothing is sent anywhere.',
   source: { label: 'Success Enablement Playbook', href: 'https://iqrar-rizvi.github.io/enablement/playbook/' },

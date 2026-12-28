@@ -75,8 +75,10 @@ test('there is no info button in the header; the note and what the tool is sit o
   // A tool page starts with what the tool does and links to the detail page and the page it is based on.
   await page.goto('./#/release-triage');
   await expect(page.getByRole('button', { name: /About/ })).toHaveCount(0);
-  await expect(page.locator('.app-about')).toBeVisible();
-  expect(await page.locator('.app-about').evaluate((e) => e.getBoundingClientRect().y)).toBeLessThan(await page.locator('.bar').evaluate((e) => e.getBoundingClientRect().y));
+  await expect(page.locator('.page-head h1')).toHaveText('Release Triage');
+  await expect(page.locator('.page-head .sub')).toBeVisible();
+  await expect(page.locator('.meta-row')).toContainText('Zero data sent · Local only');
+  expect(await page.locator('.page-head').evaluate((e) => e.getBoundingClientRect().y)).toBeLessThan(await page.locator('.bar').evaluate((e) => e.getBoundingClientRect().y));
   await expect(page.getByRole('link', { name: /How it decides/ })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/apps/release-triage/');
   await expect(page.getByRole('link', { name: 'Release-to-Knowledge-Base Workflow' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/enablement/release-to-kb/');
 });
@@ -181,7 +183,7 @@ test('a header and a flat left list like the portfolio, one title, and a footer 
   await expect(page.locator('h1')).toHaveCount(1);
   const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && !e.closest('.rail') && e.textContent.includes('Release Triage')).length);
   expect(shown).toBe(1);
-  await expect(page.locator('.crumbs')).toContainText('Workbench');
+  await expect(page.locator('.crumbs')).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText('Saved on this device only');
   await expect(page.locator('.foot')).toContainText('© 2026 Iqrar Rizvi. All rights reserved.');
   const foot = await page.locator('.foot').boundingBox();
@@ -403,8 +405,8 @@ test('the page does not scroll smoothly: a button that is still gliding when it 
 test('the note under the heading runs the full width of the column, in two lines on a desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
-  const n = await page.locator('main > .prov-note').evaluate((e) => ({ w: Math.round(e.getBoundingClientRect().width), lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) }));
-  expect(n).toEqual({ w: 882, lines: 2 });
+  await page.evaluate(() => document.fonts.ready);
+  await expect.poll(() => page.locator('main > .prov-note').evaluate((e) => ({ w: Math.round(e.getBoundingClientRect().width), lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) }))).toEqual({ w: 882, lines: 2 });
 });
 
 test('the hub grid: three columns for the three-tool sections on a wide screen, the two-tool section keeps the same card width, two columns below that', async ({ page }) => {

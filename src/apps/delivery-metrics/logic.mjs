@@ -5,6 +5,7 @@
 export const META = {
   slug: 'delivery-metrics',
   title: 'AI Delivery Metrics',
+  sub: 'Four plain numbers for changes with and without AI help.',
   intro: 'Paste a table of finished changes and see four delivery numbers side by side for the changes that used AI help and the ones that did not.',
   how: 'Each row is one change. The middle (median) is used for days to merge, review rounds and lines changed, and the share of changes fixed within 7 days is counted. A group with fewer than 5 changes is shown but not compared. Nothing is sent anywhere.',
   source: { label: 'Release Gate', href: 'https://iqrar-rizvi.github.io/apps/release-gate/' },

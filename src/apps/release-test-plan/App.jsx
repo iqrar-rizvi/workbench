@@ -50,14 +50,13 @@ export default function TestPlan() {
         {undo && <button type="button" className="btn ghost small" onClick={restore}>Undo</button>}
         <span className="sr-only" role="status">{undo ? 'Changed. Undo is available for ten seconds.' : ''}</span>
       </Bar>
-      <p className="sub">Turn release notes into a regression checklist.</p>
       <div className="split">
         <section className="pane in" aria-labelledby="in">
           <div className="pane-h"><h2 id="in">The Release Notes</h2></div>
           <div className="stack">
             <div className="field">
               <label htmlFor="notes">Release notes</label>
-              <p className="hint" id="notes-h">One change per line. Bullets, numbers and a heading such as Added, Changed, Fixed or Removed are understood.</p>
+              <p className="hint" id="notes-h">One change per line. Bullets, numbers, and a heading such as Added, Changed, Fixed, or Removed are understood.</p>
               <textarea id="notes" rows={10} placeholder="For example: Invoices can now be exported as PDF from the billing page." value={s.notes} onChange={(e) => setS({ ...s, notes: e.target.value })} aria-describedby="notes-h" />
             </div>
             <fieldset className="field who areas" data-testid="areas">
@@ -109,7 +108,7 @@ export default function TestPlan() {
                   </ul>
                   {a.changes.map((c) => (
                     <div key={c.id} className="chg" data-testid="plan-change" data-kind={c.kind}>
-                      <p className="chg-h"><em className="status need">{c.label}</em> {c.line}</p>
+                      <p className="chg-h"><em className="status need">{c.label}</em> {c.line} <span className="matched" data-testid="plan-matched">matched: &ldquo;{c.matched}&rdquo;</span></p>
                       <ul className="tri">
                         {c.checks.map((k) => (
                           <li key={k.id} data-testid="plan-check">

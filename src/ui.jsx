@@ -51,13 +51,23 @@ export function useCopy() {
   return [state, copy];
 }
 
-// The strip above every app: where you are on the left, the quick actions on the right.
+export const SITE = 'https://iqrar-rizvi.github.io';
+
+// The top of every tool page: the title, one line saying what it does, a quiet row of facts and links, then the quick actions on one row.
 export function Bar({ meta, children }) {
   return (
-    <div className="bar">
-      <nav className="crumbs" aria-label="Breadcrumb"><a href="#/">Workbench</a><span aria-hidden="true">/</span><h1 tabIndex={-1}>{meta.title}</h1></nav>
-      <div className="actions" role="group" aria-label="Quick actions">{children}</div>
-    </div>
+    <>
+      <header className="page-head">
+        <h1 tabIndex={-1}>{meta.title}</h1>
+        <p className="sub">{meta.sub}</p>
+        <p className="meta-row">
+          <span className="live"><i aria-hidden="true" />Zero data sent · Local only</span>
+          <a href={`${SITE}/apps/${meta.slug}/`} target="_blank" rel="noopener">How it decides <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
+          <a href={meta.source.href} target="_blank" rel="noopener">Based on {meta.source.label} <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
+        </p>
+      </header>
+      <div className="bar"><div className="actions" role="group" aria-label="Quick actions">{children}</div></div>
+    </>
   );
 }
 

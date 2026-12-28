@@ -62,7 +62,7 @@ test('the Markdown has the verdict, the table, the policy and the blocking list 
 // ---- the screen ----
 test('it opens on a worked example with a GO verdict, and one plain line says what it is for', async ({ page }) => {
   await page.goto('./#/release-gate');
-  await expect(page.locator('.sub')).toHaveText('Decide if a release can ship, and say why not.');
+  await expect(page.locator('.page-head .sub')).toHaveText('Decide if a release can ship, and say why not.');
   await expect(page.getByLabel('Release version')).toHaveValue('2.3.0');
   await expect(page.getByTestId('gate-verdict')).toContainText('GO');
   await expect(page.getByTestId('gate-verdict')).toHaveAttribute('data-go', 'true');
@@ -509,4 +509,16 @@ test.describe("real results, the decision and the history", () => {
     await save.dblclick();
     await expect(page.getByTestId('record')).toHaveCount(1);
   });
+});
+
+test('the policy summary line follows the limits and never prints NaN', async ({ page }) => {
+  await page.goto('./#/release-gate');
+  const line = page.getByTestId('policy-line');
+  await expect(line).toContainText('Policy: 0 failed, up to 1 on retry');
+  await page.getByText('Policy limits').click();
+  await page.getByLabel('Allowed failed tests').fill('3');
+  await expect(line).toContainText('Policy: 3 failed, up to 1 on retry');
+  await page.getByLabel('Allowed failed tests').fill('abc');
+  await expect(line).not.toContainText('NaN');
+  await expect(line).toContainText('fix the limits');
 });

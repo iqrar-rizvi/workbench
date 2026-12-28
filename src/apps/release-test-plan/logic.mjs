@@ -5,6 +5,7 @@ import { kindOf } from '../release-triage/logic.mjs';
 export const META = {
   slug: 'release-test-plan',
   title: 'Release Test Plan',
+  sub: 'Turn release notes into a regression checklist.',
   intro: 'Paste release notes and get a regression checklist: which areas of the product changed, and what to check in each one.',
   how: 'Each line of the notes is matched to an area by its keywords, then given checks for its kind of change. A line that matches no area is listed for a person to read. Nothing is sent anywhere.',
   source: { label: 'Release Triage', href: 'https://iqrar-rizvi.github.io/apps/release-triage/' },
@@ -152,11 +153,12 @@ export function plan(notes, areaRows) {
   const byArea = areas.map((a) => ({ name: a.name, changes: [] }));
   const unmatched = [];
   parsed.changes.forEach((c, n) => {
-    const hits = areas.map((a, i) => (a.re.test(c.line) ? i : -1)).filter((i) => i >= 0);
+    const found = areas.map((a, i) => ({ i, m: a.re.exec(c.line) })).filter((x) => x.m);
+    const hits = found.map((x) => x.i);
     const item = { id: `${n}`, line: c.line, kind: c.kind, label: LABEL[c.kind] };
     if (!hits.length) { unmatched.push({ ...item, id: `person::${n}::${c.line}` }); return; }
     for (const i of hits) {
-      byArea[i].changes.push({ ...item, id: `${byArea[i].name}::${n}::${c.line}`, checks: CHECKS[c.kind].map((k) => ({ id: `${byArea[i].name}::${n}::${c.line}::${k.key}`, text: k.text, why: k.why })) });
+      byArea[i].changes.push({ ...item, matched: String(found.find((x) => x.i === i).m[2]).toLowerCase().replace(/\s+/g, ' '), id: `${byArea[i].name}::${n}::${c.line}`, checks: CHECKS[c.kind].map((k) => ({ id: `${byArea[i].name}::${n}::${c.line}::${k.key}`, text: k.text, why: k.why })) });
     }
   });
   const used = byArea.filter((a) => a.changes.length).map((a) => ({
