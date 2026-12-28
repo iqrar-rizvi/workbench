@@ -14,7 +14,7 @@
 ```
 index.html                         Vite entry
 src/main.jsx                       starts React and registers the service worker
-src/App.jsx                        the shell: a header (Iqrar Rizvi, icons and theme; no info button), a left list (Portfolio, Workbench, then the tools under three group headings: Release Readiness, Support & Incident, Audit & Metrics), the tool page opens with its own About block; the hub has the note under the heading, an 882px workspace, a quiet footer line, the launcher (cards with a preview strip), and a small hash router with a parked card and a not-found card
+src/App.jsx                        the shell: a header (Iqrar Rizvi, icons and theme; no info button), a left list (Portfolio, Workbench, then the tools under three group headings: Release, Support, Ops & AI, the same labels and order as the portfolio card), the tool page opens with its own About block; the hub has the note under the heading, an 882px workspace, a quiet footer line, the launcher (cards with a preview strip), and a small hash router with a parked card and a not-found card
 src/ui.jsx                         shared pieces: saved state, theme, copy, the workspace header (breadcrumb with the page title, then the quick actions), score ring
 src/apps/<slug>/                   where a live app goes: logic.mjs (the rules, plain functions) and App.jsx (the screen)
 src/styles.css                     one stylesheet, Light and Dark, the same tokens as the portfolio (Roboto, #0e1013 page, #15181d cards, #232832 hairlines, a coral accent, emerald for pass and go, red for fail)

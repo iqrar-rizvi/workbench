@@ -11,7 +11,7 @@ test('the hub shows no parked app, no card and no broken link', async ({ page })
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|\bwip\b|work in progress|\bdraft(?! a triage brief)/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only (Applecroft lives on the portfolio, not here).
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Release Gate', 'Release Triage', 'Release Test Plan', 'Escalation Router', 'Alert Enrichment', 'Repeated Claim Finder', 'Omitted-Step Finder', 'AI Delivery Metrics']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Escalation Router', 'Repeated Claim Finder', 'Alert Enrichment', 'Omitted-Step Finder', 'AI Delivery Metrics']);
   await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'Workbench', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
@@ -84,10 +84,11 @@ test('there is no info button in the header; the note and what the tool is sit o
 test('the left list and the hub group the apps under three headings, and each section has a subheader with a pill', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
+  // The same three groups, labels and order as the Workbench card on the portfolio's Projects section.
   const GROUPS = [
-    ['Release Readiness', 'Check a release, brief it, and plan its tests.', 'Portfolio', ['Release Gate', 'Release Triage', 'Release Test Plan']],
-    ['Support & Incident', 'Route tickets, enrich alerts, and find repeated claims.', 'Real workflows', ['Escalation Router', 'Alert Enrichment', 'Repeated Claim Finder']],
-    ['Audit & Metrics', 'Find missing steps in docs and compare delivery numbers.', 'Portfolio', ['Omitted-Step Finder', 'AI Delivery Metrics']],
+    ['Release', 'Check a release, brief it, and plan its tests.', 'Portfolio', ['Release Triage', 'Release Gate', 'Release Test Plan']],
+    ['Support', 'Route support tickets and find repeated claims.', 'Real workflows', ['Escalation Router', 'Repeated Claim Finder']],
+    ['Ops & AI', 'Enrich alerts, find missing steps, and compare delivery numbers.', 'Portfolio', ['Alert Enrichment', 'Omitted-Step Finder', 'AI Delivery Metrics']],
   ];
   await expect(page.locator('.rail .rail-h')).toHaveText(GROUPS.map((g) => g[0]));
   expect(GROUPS.flatMap((g) => g[3]).length, 'every tool is in exactly one section').toBe(await page.locator('.cards li').count());
@@ -175,7 +176,7 @@ test('a header and a flat left list like the portfolio, one title, and a footer 
   // Portfolio comes first, then Workbench, then the apps; the rail has no About and no info button; its three group headings are checked in their own test.
   const y = async (name) => (await page.locator('.rail').getByText(name, { exact: true }).first().boundingBox()).y;
   expect(await y('Portfolio')).toBeLessThan(await y('Workbench'));
-  expect(await y('Workbench')).toBeLessThan(await y('Release Gate'));
+  expect(await y('Workbench')).toBeLessThan(await y('Release Triage'));
   await expect(page.locator('.rail').getByText('About')).toHaveCount(0);
   await expect(page.locator('h1')).toHaveCount(1);
   const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && !e.closest('.rail') && e.textContent.includes('Release Triage')).length);

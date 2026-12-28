@@ -120,10 +120,10 @@ const ICONS = {
 // The first three apps are parked: their code is kept in /archive and nothing here imports it.
 const APPS = [
   { section: 'support', meta: routerMeta, Comp: Router, menu: 'Escalation Router', blurb: 'Test where support tickets go, and why.', chips: ['Ticket', 'Rules', 'Route'], out: 'Exports', outValue: '.md' },
-  { section: 'support', meta: enrichMeta, Comp: Enrichment, menu: 'Alert Enrichment', blurb: 'Add the customer, plan and recent tickets to an alert.', chips: ['Alert', 'Customer', 'Tickets'], out: 'Exports', outValue: '.md' },
-  { section: 'audit', meta: deliveryMeta, Comp: DeliveryMetrics, menu: 'AI Delivery Metrics', blurb: 'Compare delivery numbers for changes with and without AI help.', chips: ['Changes', 'Numbers', 'Compare'], out: 'Exports', outValue: '.md' },
+  { section: 'ops', meta: enrichMeta, Comp: Enrichment, menu: 'Alert Enrichment', blurb: 'Add the customer, plan and recent tickets to an alert.', chips: ['Alert', 'Customer', 'Tickets'], out: 'Exports', outValue: '.md' },
+  { section: 'ops', meta: deliveryMeta, Comp: DeliveryMetrics, menu: 'AI Delivery Metrics', blurb: 'Compare delivery numbers for changes with and without AI help.', chips: ['Changes', 'Numbers', 'Compare'], out: 'Exports', outValue: '.md' },
   { section: 'support', meta: claimMeta, Comp: ClaimFinder, menu: 'Repeated Claim Finder', blurb: 'Find claims your docs repeat, and the copies that drifted.', chips: ['Pages', 'Claims', 'Drift'], out: 'Exports', outValue: '.md' },
-  { section: 'audit', meta: omitMeta, Comp: OmittedSteps, menu: 'Omitted-Step Finder', blurb: 'Find pages that promise an outcome but leave out a step.', chips: ['Claims', 'Pages', 'Steps'], out: 'Exports', outValue: '.md' },
+  { section: 'ops', meta: omitMeta, Comp: OmittedSteps, menu: 'Omitted-Step Finder', blurb: 'Find pages that promise an outcome but leave out a step.', chips: ['Claims', 'Pages', 'Steps'], out: 'Exports', outValue: '.md' },
   { section: 'release', meta: gateMeta, Comp: Gate, menu: 'Release Gate', blurb: 'Check smoke, contract, and a11y for a release call.', chips: ['Smoke', 'Contract', 'a11y'], verdict: 'GO', out: 'Verdict', outValue: 'GO / NO-GO' },
   { section: 'release', meta: triageMeta, Comp: Triage, menu: 'Release Triage', blurb: 'Paste a changelog to draft a triage brief.', chips: ['Markdown', 'Prompt'], out: 'Exports', outValue: '.md + prompt' },
   { section: 'release', meta: planMeta, Comp: TestPlan, menu: 'Release Test Plan', blurb: 'Paste release notes to get a regression checklist.', chips: ['Notes', 'Areas', 'Checks'], out: 'Exports', outValue: '.md' },
@@ -131,9 +131,9 @@ const APPS = [
 
 // The three groups, in the order they show in the left list and on the hub. The pill says where the work comes from, as on the portfolio.
 const SECTIONS = [
-  { id: 'release', title: 'Release Readiness', sub: 'Check a release, brief it, and plan its tests.', origin: 'Portfolio', order: ['release-gate', 'release-triage', 'release-test-plan'] },
-  { id: 'support', title: 'Support & Incident', sub: 'Route tickets, enrich alerts, and find repeated claims.', origin: 'Real workflows', order: ['escalation-router', 'alert-enrichment', 'claim-finder'] },
-  { id: 'audit', title: 'Audit & Metrics', sub: 'Find missing steps in docs and compare delivery numbers.', origin: 'Portfolio', order: ['omitted-steps', 'delivery-metrics'] },
+  { id: 'release', title: 'Release', sub: 'Check a release, brief it, and plan its tests.', origin: 'Portfolio', order: ['release-triage', 'release-gate', 'release-test-plan'] },
+  { id: 'support', title: 'Support', sub: 'Route support tickets and find repeated claims.', origin: 'Real workflows', order: ['escalation-router', 'claim-finder'] },
+  { id: 'ops', title: 'Ops & AI', sub: 'Enrich alerts, find missing steps, and compare delivery numbers.', origin: 'Portfolio', order: ['alert-enrichment', 'omitted-steps', 'delivery-metrics'] },
 ].map((g) => ({ ...g, apps: APPS.filter((a) => a.section === g.id).sort((a, b) => g.order.indexOf(a.meta.slug) - g.order.indexOf(b.meta.slug)) }));
 
 // Routes of parked apps show a calm page instead of a blank one or an error.
