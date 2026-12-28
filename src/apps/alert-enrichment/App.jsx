@@ -43,8 +43,8 @@ export default function Enrichment() {
   const addT = () => { const id = nextId(tickets, 't'); setS({ ...s, tickets: [...tickets, { id, ref: '', acct: '', subject: '', days: '', status: 'Open' }] }); setTimeout(() => document.getElementById(`ref-${id}`)?.focus(), 0); };
   const resetTables = () => { keep(s); setS({ ...s, customers: STARTER_CUSTOMERS, tickets: STARTER_TICKETS }); };
   const another = () => { keep(s); const at = ((Number(s.at) || 0) + 1) % EXAMPLES.length; const e = EXAMPLES[at]; setS({ alert: e.alert, window: e.window, customers: e.customers, tickets: e.tickets, at }); };
-  const clear = () => { keep(s); setS({ ...s, alert: '' }); document.getElementById('alert-text').focus(); };
-  const restore = () => { setS(undo.value); drop(); document.getElementById('alert-text').focus(); };
+  const clear = () => { keep(s); setS({ ...s, alert: '' }); document.getElementById('alert-text').focus({ preventScroll: true }); };
+  const restore = () => { setS(undo.value); drop(); document.getElementById('alert-text').focus({ preventScroll: true }); };
   const ready = res.state === 'ready';
 
   return (

@@ -19,8 +19,8 @@ export default function ClaimFinder() {
   const r = find(splitPages(s.text));
   const press = (text) => { copy(text); setLit('md'); clearTimeout(timer.current); timer.current = setTimeout(() => setLit(''), 1500); };
   const another = () => { keep(s); const at = ((s.at ?? 0) + 1) % EXAMPLES.length; setS({ text: toText(EXAMPLES[at].pages), at }); };
-  const clear = () => { keep(s); setS({ ...s, text: '' }); document.getElementById('pages').focus(); };
-  const restore = () => { setS(undo.value); drop(); document.getElementById('pages').focus(); };
+  const clear = () => { keep(s); setS({ ...s, text: '' }); document.getElementById('pages').focus({ preventScroll: true }); };
+  const restore = () => { setS(undo.value); drop(); document.getElementById('pages').focus({ preventScroll: true }); };
   const ready = r.state === 'ready';
   const drifted = ready ? r.claims.filter((c) => c.drifted) : [];
   const same = ready ? r.claims.filter((c) => !c.drifted) : [];

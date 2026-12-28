@@ -19,8 +19,8 @@ export default function OmittedSteps() {
   const r = check(splitPages(s.text), s.claims);
   const press = (text) => { copy(text); setLit('md'); clearTimeout(timer.current); timer.current = setTimeout(() => setLit(''), 1500); };
   const another = () => { keep(s); const at = ((Number(s.at) || 0) + 1) % EXAMPLES.length; const e = EXAMPLES[at]; setS({ claims: e.claims, text: toText(e.pages), at }); };
-  const clear = () => { keep(s); setS({ ...s, claims: '', text: '' }); document.getElementById('claims').focus(); };
-  const restore = () => { setS(undo.value); drop(); document.getElementById('claims').focus(); };
+  const clear = () => { keep(s); setS({ ...s, claims: '', text: '' }); document.getElementById('claims').focus({ preventScroll: true }); };
+  const restore = () => { setS(undo.value); drop(); document.getElementById('claims').focus({ preventScroll: true }); };
   const ready = r.state === 'ready';
   return (
     <>

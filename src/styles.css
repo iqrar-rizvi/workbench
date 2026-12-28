@@ -5,7 +5,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#0e1013;--card:#15181d;--text:#e8eaee;--text-2:#c4cad3;--text-3:#b1b8c3;--border:#232832;--accent:#d97757;--success:#4ade80;--success-soft:rgba(74,222,128,.12);--primary:#e8eaee;--on-primary:#0e1013;--focus:#d97757;--loop:#fb923c;color-scheme:dark}}
 :root[data-theme=dark]{--page:#0e1013;--card:#15181d;--text:#e8eaee;--text-2:#c4cad3;--text-3:#b1b8c3;--border:#232832;--accent:#d97757;--success:#4ade80;--success-soft:rgba(74,222,128,.12);--primary:#e8eaee;--on-primary:#0e1013;--focus:#d97757;--loop:#fb923c;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
+html{scroll-padding-top:24px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--page);color:var(--text);font:400 16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0;font-weight:600;line-height:1.2;letter-spacing:-.01em}p{margin:0}

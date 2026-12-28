@@ -34,8 +34,8 @@ export default function Gate() {
   const editDec = (patch) => { setDec({ ...dec, ...patch }); settle(); };
   const set = (k) => (e) => { setS({ ...s, [k]: e.target.value }); settle(); };
   const another = () => { settle(); keep(s); const at = ((s.at ?? 0) + 1) % EXAMPLES.length; setS({ ...EXAMPLES[at], at, sources: {} }); setMsg({}); };
-  const clear = () => { settle(); keep(s); setS({ ...BLANK, at: s.at ?? 0, sources: {} }); setMsg({}); document.getElementById('version').focus(); };
-  const restore = () => { setS(undo.value); drop(); document.getElementById('version').focus(); };
+  const clear = () => { settle(); keep(s); setS({ ...BLANK, at: s.at ?? 0, sources: {} }); setMsg({}); document.getElementById('version').focus({ preventScroll: true }); };
+  const restore = () => { setS(undo.value); drop(); document.getElementById('version').focus({ preventScroll: true }); };
   const policy = useRef();
   // The usual policy is none failed and one passed-only-on-retry; "00" or " 0" is still the usual policy.
   const asNumber = (v, usual) => { const t = String(v ?? '').trim(); return t === '' ? usual : /^\d+$/.test(t) ? Number(t) : NaN; };

@@ -37,8 +37,8 @@ export default function TestPlan() {
   };
   const resetAreas = () => { keep({ s, done }); setS({ ...s, areas: STARTER_AREAS }); };
   const another = () => { keep({ s, done }); const at = ((s.at ?? 0) + 1) % EXAMPLES.length; setS({ ...s, notes: EXAMPLES[at].notes, at }); setDone({}); };
-  const clear = () => { keep({ s, done }); setS({ ...s, notes: '' }); setDone({}); document.getElementById('notes').focus(); };
-  const restore = () => { setS(undo.value.s); setDone(undo.value.done); drop(); document.getElementById('notes').focus(); };
+  const clear = () => { keep({ s, done }); setS({ ...s, notes: '' }); setDone({}); document.getElementById('notes').focus({ preventScroll: true }); };
+  const restore = () => { setS(undo.value.s); setDone(undo.value.done); drop(); document.getElementById('notes').focus({ preventScroll: true }); };
   const tick = (id) => setDone({ ...done, [id]: !done[id] });
   const ready = r.state === 'ready';
   const finished = ready ? [...r.areas.flatMap((a) => [a.smoke.id, ...a.changes.flatMap((c) => c.checks.map((k) => k.id))]), ...r.unmatched.map((u) => u.id)].filter((id) => done[id]).length : 0;

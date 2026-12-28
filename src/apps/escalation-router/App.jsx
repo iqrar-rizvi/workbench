@@ -56,8 +56,8 @@ export default function Router() {
   };
   const resetRules = () => { keep(s); setS({ ...s, rules: STARTER_RULES }); };
   const another = () => { keep(s); const at = ((s.at ?? 0) + 1) % EXAMPLES.length; const e = EXAMPLES[at]; setS({ ticket: { ...e.ticket }, rules: e.rules, at }); };
-  const clear = () => { keep(s); setS({ ...s, ticket: { text: '', sev: '', plan: '', start: 'Tier 1' } }); document.getElementById('ticket-text').focus(); };
-  const restore = () => { setS(undo.value); drop(); document.getElementById('ticket-text').focus(); };
+  const clear = () => { keep(s); setS({ ...s, ticket: { text: '', sev: '', plan: '', start: 'Tier 1' } }); document.getElementById('ticket-text').focus({ preventScroll: true }); };
+  const restore = () => { setS(undo.value); drop(); document.getElementById('ticket-text').focus({ preventScroll: true }); };
   const ready = res.state === 'ready';
   const nodes = ready ? [res.start, ...res.hops.filter((h) => h.kind === 'move').map((h) => h.to)] : [];
   const last = ready ? res.hops[res.hops.length - 1] : null;

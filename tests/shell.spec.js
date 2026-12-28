@@ -377,3 +377,25 @@ test('the header has the same icons as the portfolio: email behind a sum, four l
   await page.keyboard.press('Escape');
   await expect(page.locator('.mailbox'), 'Escape closes the email panel').toHaveCount(0);
 });
+
+for (const [slug, name] of [['claim-finder', 'Repeated Claim Finder'], ['omitted-steps', 'Omitted-Step Finder'], ['escalation-router', 'Escalation Router'], ['alert-enrichment', 'Alert Enrichment']]) {
+  test(`${name}: Clear and Undo leave the page where it is, so the Undo button never moves away from the pointer`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 420 });
+    await page.goto(`./#/${slug}`);
+    const clear = page.getByRole('button', { name: 'Clear' });
+    await clear.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const before = await page.evaluate(() => scrollY);
+    await clear.click();
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => scrollY), 'smooth scrolling to the focused box used to carry the page away from the Undo button').toBe(before);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  });
+}
+
+test('the page does not scroll smoothly: a button that is still gliding when it is pressed loses the click', async ({ page }) => {
+  await page.goto('./');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
+});
