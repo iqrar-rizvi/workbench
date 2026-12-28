@@ -14,6 +14,8 @@ import Enrichment from './apps/alert-enrichment/App.jsx';
 import { META as enrichMeta } from './apps/alert-enrichment/logic.mjs';
 import OmittedSteps from './apps/omitted-steps/App.jsx';
 import { META as omitMeta } from './apps/omitted-steps/logic.mjs';
+import DeliveryMetrics from './apps/delivery-metrics/App.jsx';
+import { META as deliveryMeta } from './apps/delivery-metrics/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
 export const HUB = 'Workbench';
@@ -38,6 +40,7 @@ const APPS = [
   { meta: claimMeta, Comp: ClaimFinder, menu: 'Repeated Claim Finder', blurb: 'Find claims your docs repeat, and the copies that drifted.', chips: ['Pages', 'Claims', 'Drift'], out: 'Exports', outValue: '.md' },
   { meta: enrichMeta, Comp: Enrichment, menu: 'Alert Enrichment', blurb: 'Add the customer, plan and recent tickets to an alert.', chips: ['Alert', 'Customer', 'Tickets'], out: 'Exports', outValue: '.md' },
   { meta: omitMeta, Comp: OmittedSteps, menu: 'Omitted-Step Finder', blurb: 'Find pages that promise an outcome but leave out a step.', chips: ['Claims', 'Pages', 'Steps'], out: 'Exports', outValue: '.md' },
+  { meta: deliveryMeta, Comp: DeliveryMetrics, menu: 'AI Delivery Metrics', blurb: 'Compare delivery numbers for changes with and without AI help.', chips: ['Changes', 'Numbers', 'Compare'], out: 'Exports', outValue: '.md' },
 ];
 
 // Routes of parked apps show a calm page instead of a blank one or an error.
@@ -107,9 +110,9 @@ export default function App() {
       <nav className="rail" aria-label="Workbench">
         <a className="item" href={`${SITE}/`}>Portfolio</a>
         <button type="button" className="item" onClick={openAbout}>About</button>
-        <p className="rail-h">Tools</p>
+        <p className="rail-h">Workbench</p>
         <ul>
-          <li><a className="item" href="#/" aria-current={!slug ? 'page' : undefined}>All Tools</a></li>
+          <li><a className="item" href="#/" aria-current={!slug ? 'page' : undefined}>Overview</a></li>
           {APPS.map((p) => (
             <li key={p.meta.slug}><a className="item" href={`#/${p.meta.slug}`} aria-current={p.meta.slug === slug ? 'page' : undefined}>{p.menu}</a></li>
           ))}

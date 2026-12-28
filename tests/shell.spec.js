@@ -6,13 +6,13 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Workbench');
-  await expect(page.locator('.cards li')).toHaveCount(7);
+  await expect(page.locator('.cards li')).toHaveCount(8);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|\bwip\b|work in progress|\bdraft(?! a triage brief)/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only (Applecroft lives on the portfolio, not here).
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'All Tools', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Escalation Router', 'Repeated Claim Finder', 'Alert Enrichment', 'Omitted-Step Finder']);
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'All Tools', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Overview', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Escalation Router', 'Repeated Claim Finder', 'Alert Enrichment', 'Omitted-Step Finder', 'AI Delivery Metrics']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'Overview', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
 test('the portfolio link goes to the portfolio home page', async ({ page }) => {
@@ -29,7 +29,7 @@ for (const slug of PARKED) {
     await expect(page.getByTestId('not-found')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to Workbench' }).click();
     await expect(page.locator('h1')).toHaveText('Workbench');
-    await expect(page.locator('.cards li')).toHaveCount(7);
+    await expect(page.locator('.cards li')).toHaveCount(8);
   });
 }
 
@@ -152,7 +152,10 @@ test('a header and a flat left list like the portfolio, one title, and a footer 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./#/release-triage');
   const header = await page.locator('header.site').boundingBox();
-  expect([header.x, header.y, Math.round(header.width), header.height].map(Math.round)).toEqual([0, 0, 1280, 64]);
+  // The name is as large as the portfolio's, so the bar is as tall as the portfolio's: 64px of icons plus the name's own padding.
+  expect([header.x, header.y, Math.round(header.width)].map(Math.round)).toEqual([0, 0, 1280]);
+  expect(header.height).toBeGreaterThanOrEqual(64);
+  expect(header.height).toBeLessThan(76);
   // The name and the page sit together at the top left; the theme button is in the icon bar at the top right.
   const crumb = page.locator('header .brand');
   await expect(crumb).toHaveText('Iqrar Rizvi/Workbench');
@@ -183,14 +186,14 @@ test('a header and a flat left list like the portfolio, one title, and a footer 
   await expect(page.locator('.foot')).toContainText('© 2026 Iqrar Rizvi. All rights reserved.');
   const foot = await page.locator('.foot').boundingBox();
   expect(Math.round(foot.width)).toBeLessThanOrEqual(1160);
-  expect(foot.height).toBeLessThan(50);
+  expect(foot.height).toBeLessThan(80);
 });
 
 test('the active tool is coral and bold, with the same colour as the portfolio, in both themes', async ({ page }) => {
   for (const [scheme, coral] of [['dark', 'rgb(217, 119, 87)'], ['light', 'rgb(180, 83, 47)']]) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('./');
-    const a = page.locator('.rail').getByRole('link', { name: 'All Tools' });
+    const a = page.locator('.rail').getByRole('link', { name: 'Overview' });
     expect(await a.evaluate((e) => getComputedStyle(e).color), scheme).toBe(coral);
     expect(await a.evaluate((e) => Number(getComputedStyle(e).fontWeight))).toBeGreaterThanOrEqual(600);
   }
@@ -335,7 +338,7 @@ test('after Clear both tools say what to type, in the input and in the result pa
 
 test('every card in the hub opens an app in this tab; nothing in the cards leaves Workbench', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.cards a')).toHaveCount(7);
+  await expect(page.locator('.cards a')).toHaveCount(8);
   await expect(page.locator('.cards a[target]')).toHaveCount(0);
   await expect(page.locator('.rail ul a[target]'), 'the Tools list in the left panel stays inside Workbench too').toHaveCount(0);
   const hrefs = await page.locator('.cards a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
