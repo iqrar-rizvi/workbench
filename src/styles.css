@@ -452,3 +452,6 @@ input::placeholder,textarea::placeholder{color:var(--text-2)}
 
 /* Repeated Claim Finder */
 .field textarea.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5}
+.stepmarks{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.stepmarks li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.stepmarks .mark{font-weight:700;min-width:1.1em}

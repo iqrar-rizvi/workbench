@@ -24,6 +24,7 @@ tests/triage.spec.js               the checklist rules, the screen, accessibilit
 tests/plan.spec.js                 Release Test Plan: reading the notes, matching areas, the area list, the checks, the Markdown, the screen (62 runs on two browsers)
 tests/router.spec.js              Escalation Router: the rules, loops, overlaps, missing fields, the rules check, the screen (86 runs on two browsers)
 tests/alert.spec.js               Alert Enrichment: finding the customer, severity, response time, recent tickets, the first step, the tables, the screen (see the test count in CI)
+tests/omitted.spec.js             Omitted-Step Finder: the claims list, reading pages, word matching, links, the findings, limits, the screen (see the test count in CI)
 tests/claims.spec.js              Repeated Claim Finder: reading pages, repeated and drifted claims, limits, the screen (see the test count in CI)
 tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the About drawer (Esc, backdrop, Close, focus back), install, accessibility, phone width, no outgoing requests
 archive/                           the three parked apps: apps/, img/ and tests/apps.spec.js (not built, not run)
@@ -82,6 +83,18 @@ Recent tickets are the customer's own (same account number), placed within the d
 The first step is the first of five rules that fits, and the card says why: (1) a related ticket is open, so link the alert to it rather than open a new one; (2) a related ticket with a known age was closed in the window, so reopen or link it, since the problem has come back; (3) three or more tickets are open, so check for a wider problem; (4) a Free plan and an alert that is stated as Low or Medium goes to the standard queue (an alert with no stated severity is never treated as not urgent); (5) otherwise start with the guide for this kind of alert and reply. The order puts what is already known about this problem ahead of the customer's plan, so a duplicate ticket is never opened.
 
 Bad rows never stop the page. A customer row with neither account number nor name, a ticket row with no subject or no account number, and any rows past the limits are ignored and counted in the notes. An unknown plan or status is blanked (a status becomes Open). Limits, said on the page when they apply: 30 customers, 60 tickets, 2,000 characters of alert, 40 characters a name, 80 a subject. A saved draft that was edited by hand or is broken still opens. Nothing is sent anywhere; Copy Markdown and Download .md only write text on this device.
+
+## How Omitted-Step Finder Decides
+
+A claims list says what each outcome needs. A `When:` line starts a claim and each `Needs:` line under it is one step; a line that is neither is ignored with its line number, and so is a `Needs:` line before any `When:`. Up to 20 claims, 10 steps each and 200 characters a phrase are read, and a claim with no usable `Needs:` line is said out loud rather than passed.
+
+A page is read as lines (front matter and table rules skipped, list, heading and quote marks off, a link keeps its text and its target is noted). A page makes a claim when one line holds every word of the `When:` phrase, in any order. Words under a short stop list (a, the, to, of, must, should, will, can, you and similar) are not needed, and two words match when they are equal or the longer is the shorter, 4 or more letters, plus an ordinary ending (s, es, d, ed, ing, er, ers): state and states, list and listing, but not user and username or time and timeout.
+
+A page covers a step when one of its lines holds every word of the `Needs:` phrase, or when it links to another page that does. A link finds its page by the last part of its target without the hash, query or extension (`reports-guide.md#top` finds the page named Reports guide), and links are followed one hop only. A page linking to itself covers nothing, and when two page names slug alike the link finds the first.
+
+Each page that makes a claim lists every step as Covered, Covered by a link to the page, or Missing. Pages with more missing steps come first, then by name. Two pages with one name stay apart as Name (2); a claim no page makes says so and has no findings.
+
+Limits: it checks words on a line, not meaning, so a page can use the words without explaining the step. Fenced code is read like any other line, and reference-style links are not followed. Up to 30 pages of 60,000 characters are read. The same algorithm runs as `scripts/omitted-steps.js` in the playbook repository against the same saved cases.
 
 ## Parked Apps
 
