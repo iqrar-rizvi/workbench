@@ -11,7 +11,7 @@ test('the hub shows no parked app, no card and no broken link', async ({ page })
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|\bwip\b|work in progress|\bdraft(?! a triage brief)/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only (Applecroft lives on the portfolio, not here).
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Escalation Router', 'Alert Enrichment', 'AI Delivery Metrics', 'Repeated Claim Finder', 'Omitted-Step Finder', 'Release Gate', 'Release Triage', 'Release Test Plan']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Release Gate', 'Release Triage', 'Release Test Plan', 'Escalation Router', 'Alert Enrichment', 'Repeated Claim Finder', 'Omitted-Step Finder', 'AI Delivery Metrics']);
   await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'Workbench', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
@@ -60,93 +60,58 @@ test('the theme choice is remembered between visits', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('on a wide screen the info panel sits in the right corner beside the page, which makes room, and nothing is covered', async ({ page }) => {
-  const out = [];
-  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) out.push(r.url()); });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('there is no info button in the header; the note and what the tool is sit on the page itself', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('./#/release-gate');
-  const before = await page.locator('main').boundingBox();
-  const about = page.getByRole('button', { name: 'About' });
-  await about.click();
-  const drawer = page.getByRole('dialog');
-  await expect(drawer).toContainText('Built with Claude');
-  expect(await drawer.getByRole('button', { name: 'Close' }).locator('svg path').evaluate((p) => parseFloat(getComputedStyle(p).strokeWidth)), 'the close icon is drawn').toBeGreaterThan(0);
-  await expect(drawer.getByRole('list', { name: 'At a glance' }).locator('li')).toHaveText(['Runs Locally', 'No Sign-in', 'Example Data']);
-  const box = await drawer.boundingBox();
-  expect(Math.round(box.x + box.width), 'docked to the right edge').toBeGreaterThanOrEqual(1279);
-  expect(box.width, 'a slim panel').toBeLessThanOrEqual(341);
-  expect(Math.round(box.height)).toBe(800);
-  // The page moved left: nothing the page shows is under the panel, including the header icons.
-  for (const sel of ['main', 'header .ic', '.foot']) {
-    const b = await page.locator(sel).first().boundingBox();
-    expect(Math.round(b.x + b.width), sel + ' ends before the panel').toBeLessThanOrEqual(Math.round(box.x));
-  }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(page.locator('main').getByRole('button', { name: 'Copy Markdown' }), 'the page stays usable').toBeVisible();
-  await about.click();
-  await expect(drawer, 'pressing About again closes it').toBeHidden();
-  await about.click();
-  await page.keyboard.press('Escape');
-  await expect(drawer).toBeHidden();
-  await expect(about, 'focus goes back to the About button').toBeFocused();
-  expect(Math.round((await page.locator('main').boundingBox()).width), 'the page gets its width back').toBe(Math.round(before.width));
-  await about.click();
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(drawer).toBeHidden();
-  await page.getByRole('button', { name: 'About this page' }).click();
-  await expect(drawer).toBeVisible();
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('button', { name: 'About this page' }), 'focus goes back to the button that opened it').toBeFocused();
-  expect(out).toEqual([]);
-});
-
-test('Escape inside a page control does not close the panel, and a window that gets narrower closes it', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('./#/release-gate');
-  const drawer = page.getByRole('dialog');
-  await page.getByRole('button', { name: 'About' }).click();
-  await expect(drawer).toBeVisible();
-  const field = page.getByLabel('Release version');
-  await field.focus();
-  await field.evaluate((e) => e.addEventListener('keydown', (k) => { if (k.key === 'Escape') k.preventDefault(); }));
-  await page.keyboard.press('Escape');
-  await expect(drawer, 'a page control used the key').toBeVisible();
-  await page.setViewportSize({ width: 1000, height: 800 });
-  await expect(drawer, 'narrower than the wide mode: closed, not squeezed').toBeHidden();
-  expect(Math.round((await page.locator('main').boundingBox()).width)).toBeGreaterThan(600);
-  await page.getByRole('button', { name: 'About' }).click();
-  await expect(drawer, 'it opens again, now over a dimmed page').toBeVisible();
-});
-
-test('on a narrower screen the info panel slides over a dimmed page and closes with Esc, the backdrop or Close', async ({ page }) => {
-  const out = [];
-  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) out.push(r.url()); });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.goto('./');
+  await expect(page.getByRole('button', { name: /About/ })).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const prov = page.locator('aside.prov');
+  await expect(prov).toBeVisible();
+  await expect(prov).toContainText('Built with Claude and reviewed by me, using invented examples. Nothing you enter leaves this device.');
+  await expect(prov).toContainText('each backed by tests for every rule it applies');
+  // On a tool page the strip also says what the tool does and links to the detail page and the page it is based on.
   await page.goto('./#/release-triage');
-  const about = page.getByRole('button', { name: 'About' });
-  await about.click();
-  const drawer = page.getByRole('dialog');
-  await expect(drawer).toContainText('Built with Claude');
-  const box = await drawer.boundingBox();
-  expect(box.x + box.width, 'docked to the right edge').toBeGreaterThanOrEqual(999);
-  expect(box.width, 'a slide-over, not a full-width popup').toBeLessThanOrEqual(341);
-  await page.keyboard.press('Escape');
-  await expect(drawer).toBeHidden();
-  await expect(about, 'focus goes back to the About button').toBeFocused();
-  await about.click();
-  await page.mouse.click(100, 400);
-  await expect(drawer, 'a click on the dimmed page closes it').toBeHidden();
-  await page.getByRole('button', { name: 'About this page' }).click();
-  await page.mouse.click(860, 780);
-  await expect(drawer, 'a click in the drawer padding keeps it open').toBeVisible();
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(drawer).toBeHidden();
-  await expect(page.getByRole('button', { name: 'About this page' }), 'focus goes back to the button that opened it').toBeFocused();
-  expect(out).toEqual([]);
+  await expect(page.getByRole('button', { name: /About/ })).toHaveCount(0);
+  await expect(page.locator('aside.prov')).toContainText('Built with Claude');
+  await expect(page.getByRole('link', { name: /How it decides/ })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/apps/release-triage/');
+  await expect(page.getByRole('link', { name: 'Release-to-Knowledge-Base Workflow' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/enablement/release-to-kb/');
 });
+
+test('the left list and the hub group the apps under three headings, and each section has a subheader with a pill', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  const GROUPS = [
+    ['Release Readiness', 'Check a release, brief it, and plan its tests.', 'Portfolio', ['Release Gate', 'Release Triage', 'Release Test Plan']],
+    ['Support & Incident', 'Route tickets, enrich alerts, and find repeated claims.', 'Real workflows', ['Escalation Router', 'Alert Enrichment', 'Repeated Claim Finder']],
+    ['Audit & Metrics', 'Find missing steps in docs and compare delivery numbers.', 'Portfolio', ['Omitted-Step Finder', 'AI Delivery Metrics']],
+  ];
+  await expect(page.locator('.rail .rail-h')).toHaveText(GROUPS.map((g) => g[0]));
+  expect(GROUPS.flatMap((g) => g[3]).length, 'every tool is in exactly one section').toBe(await page.locator('.cards li').count());
+  await expect(page.locator('main h2')).toHaveText(GROUPS.map((g) => g[0]));
+  for (const [title, sub, pill, apps] of GROUPS) {
+    const rail = page.locator('.rail').getByRole('group', { name: title });
+    await expect(rail.locator('a')).toHaveText(apps);
+    const sec = page.locator('section.grp-hub').filter({ has: page.getByRole('heading', { name: title }) });
+    await expect(sec.locator('.sub-l span').first()).toHaveText(sub);
+    await expect(sec.locator('.origin')).toHaveText(pill);
+    await expect(sec.locator('.cards li b')).toHaveText(apps);
+  }
+  for (const [scheme, c] of [['dark', 'rgb(217, 119, 87)'], ['light', 'rgb(169, 77, 43)']]) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.reload();
+    for (const o of await page.locator('main .grp-hub .origin').all()) expect(await o.evaluate((e) => getComputedStyle(e).color), scheme).toBe(c);
+  }
+});
+
+test('the Workbench heading lines up with the first item in the left list, as on the portfolio', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  const mid = async (l) => { const b = await l.boundingBox(); return b.y + b.height / 2; };
+  const h = await mid(page.locator('main h1'));
+  const first = await mid(page.locator('.rail .item').first());
+  expect(Math.abs(h - first), 'the heading and the first list item share a centre line').toBeLessThan(4);
+});
+
 
 test('a header and a flat left list like the portfolio, one title, and a footer with the copyright', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -174,17 +139,16 @@ test('a header and a flat left list like the portfolio, one title, and a footer 
   expect(Math.round((await page.locator('main').boundingBox()).width)).toBe(882);
   expect(Math.round((await page.locator('.rail').boundingBox()).width)).toBe(190);
   await expect(page.locator('.topnav, .side, .tabbar, .toolbar')).toHaveCount(0);
-  // Portfolio comes first, then Workbench, then the apps; the rail has no About (the info icon in the header opens it) and no small heading.
+  // Portfolio comes first, then Workbench, then the apps; the rail has no About and no info button; its three group headings are checked in their own test.
   const y = async (name) => (await page.locator('.rail').getByText(name, { exact: true }).first().boundingBox()).y;
   expect(await y('Portfolio')).toBeLessThan(await y('Workbench'));
-  expect(await y('Workbench')).toBeLessThan(await y('Escalation Router'));
+  expect(await y('Workbench')).toBeLessThan(await y('Release Gate'));
   await expect(page.locator('.rail').getByText('About')).toHaveCount(0);
-  await expect(page.locator('.rail .rail-h')).toHaveCount(0);
   await expect(page.locator('h1')).toHaveCount(1);
-  const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && !e.closest('.rail') && e.textContent.includes('Release Triage')).length);
+  const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && !e.closest('.rail') && !e.closest('.prov') && e.textContent.includes('Release Triage')).length);
   expect(shown).toBe(1);
   await expect(page.locator('.crumbs')).toContainText('Workbench');
-  await expect(page.locator('.foot')).toContainText('Saved on this device only');
+  await expect(page.locator('body')).not.toContainText('Saved on this device only');
   await expect(page.locator('.foot')).toContainText('© 2026 Iqrar Rizvi. All rights reserved.');
   const foot = await page.locator('.foot').boundingBox();
   expect(Math.round(foot.width)).toBeLessThanOrEqual(1160);
@@ -201,18 +165,21 @@ test('the active tool is coral and bold, with the same colour as the portfolio, 
   }
 });
 
-test('the hub heading has the portfolio pattern: a heading, a one-line subheader and a Portfolio pill', async ({ page }) => {
+test('the hub heading has the portfolio pattern: a heading, a one-line subheader and a green Runs locally dot instead of a pill', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Workbench');
-  const sub = page.locator('main .sub-l');
-  await expect(sub.locator('span').first()).toHaveText('Interactive QA and release tools that run locally in your browser.');
-  await expect(sub.locator('.origin')).toHaveText('Portfolio');
-  for (const [scheme, c] of [['dark', 'rgb(217, 119, 87)'], ['light', 'rgb(169, 77, 43)']]) {
+  const sub = page.locator('main > .sub-l');
+  await expect(sub.locator('span').first()).toHaveText('8 browser tools · nothing you enter leaves this device');
+  await expect(sub.locator('.live')).toHaveText('Runs locally');
+  await expect(sub.locator('.origin'), 'no pill under the Workbench heading').toHaveCount(0);
+  const dot = sub.locator('.live i');
+  for (const [scheme, c] of [['dark', 'rgb(74, 222, 128)'], ['light', 'rgb(21, 128, 61)']]) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.reload();
-    expect(await page.locator('main .origin').evaluate((e) => getComputedStyle(e).color), scheme).toBe(c);
+    expect(await page.locator('main > .sub-l .live i').evaluate((e) => getComputedStyle(e).backgroundColor), scheme).toBe(c);
   }
+  await expect(dot).toHaveAttribute('aria-hidden', 'true');
 });
 
 test('the hub shows each app as a card: a name, one short line, a preview strip, what it gives out and an Open cue', async ({ page }) => {
@@ -238,10 +205,10 @@ test('the hub shows each app as a card: a name, one short line, a preview strip,
   await expect(tile.locator('.go')).toHaveText('Open →');
   await expect(page.locator('.lead')).toHaveCount(0);
   // One line each, so the two preview strips sit on the same row.
-  const top = async (i) => Math.round((await cards.nth(i).locator('.strip').boundingBox()).y);
-  expect(await top(6)).toBe(await top(7)); // Release Triage and Release Test Plan share a row
-  const row = async (i) => { const m = await cards.nth(i).locator('.meta').boundingBox(); return [Math.round(m.y), Math.round(m.height)]; };
-  expect(await row(6)).toEqual(await row(7));
+  const top = async (n) => Math.round((await byName(n).locator('.strip').boundingBox()).y);
+  expect(await top('Release Gate')).toBe(await top('Release Triage')); // two cards of one section share a row
+  const row = async (n) => { const m = await byName(n).locator('.meta').boundingBox(); return [Math.round(m.y), Math.round(m.height)]; };
+  expect(await row('Release Gate')).toEqual(await row('Release Triage'));
 });
 
 test('on a phone the panel becomes a strip at the top, and nothing sticks out', async ({ page }) => {
@@ -299,7 +266,7 @@ test('on a wide screen the content column stays 882px, like the portfolio', asyn
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto('./');
   expect(Math.round((await page.locator('main').boundingBox()).width)).toBe(882);
-  expect(Math.round((await page.locator('.cards').boundingBox()).width)).toBe(882);
+  expect(Math.round((await page.locator('.cards').first().boundingBox()).width)).toBe(882);
 });
 
 test('no address still points at the old small-apps path', async ({ request }) => {
@@ -348,16 +315,16 @@ test('every card in the hub opens an app in this tab; nothing in the cards leave
   expect(hrefs.every((h) => /^#\//.test(h)), hrefs.join(' ')).toBe(true);
 });
 
-test('the header has the same icons as the portfolio: email behind a sum, four links, About, and the theme', async ({ page }) => {
+test('the header has the same icons as the portfolio: email behind a sum, four links, and the theme (no info button)', async ({ page }) => {
   await page.goto('./');
   const icons = page.locator('header .icon-btn');
-  await expect(icons).toHaveCount(7);
+  await expect(icons).toHaveCount(6);
   for (const [name, href] of [['LinkedIn', 'https://www.linkedin.com/in/iqrar-rizvi'], ['Instagram', 'https://www.instagram.com/iqrar.rizvi.ai/'], ['X', 'https://x.com/iqrar_rizvi_ai'], ['GitHub', 'https://github.com/rizvihiqrar']]) {
     const a = page.locator('header').getByRole('link', { name: new RegExp(`^${name}`) });
     await expect(a, name).toHaveAttribute('href', href);
     await expect(a, name).toHaveAttribute('target', '_blank');
   }
-  for (let i = 0; i < 7; i += 1) { const b = await icons.nth(i).boundingBox(); expect(b.width, `icon ${i}`).toBeGreaterThanOrEqual(40); }
+  for (let i = 0; i < 6; i += 1) { const b = await icons.nth(i).boundingBox(); expect(b.width, `icon ${i}`).toBeGreaterThanOrEqual(40); }
   await expect(page.locator('body')).not.toContainText('@gmail.com');
   await page.getByRole('button', { name: 'Show email address' }).click();
   const q = await page.getByLabel(/What is/).evaluate((e) => e.labels[0].textContent);
