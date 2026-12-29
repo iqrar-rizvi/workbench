@@ -17,6 +17,8 @@ import OmittedSteps from './apps/omitted-steps/App.jsx';
 import { META as omitMeta } from './apps/omitted-steps/logic.mjs';
 import DeliveryMetrics from './apps/delivery-metrics/App.jsx';
 import { META as deliveryMeta } from './apps/delivery-metrics/logic.mjs';
+import StoryReadiness from './apps/story-readiness/App.jsx';
+import { META as storyMeta } from './apps/story-readiness/logic.mjs';
 
 export const HUB = 'Workbench';
 export const NOTE = 'Built with Claude and reviewed by me using invented examples; nothing you enter leaves this device. Small tools paired with my training, enablement, and QA work, each backed by rule tests.';
@@ -124,6 +126,7 @@ const APPS = [
   { section: 'ops', meta: deliveryMeta, Comp: DeliveryMetrics, menu: 'AI Delivery Metrics', blurb: 'Compare delivery numbers for changes with and without AI help.', chips: ['Changes', 'Numbers', 'Compare'], out: 'Exports', outValue: '.md' },
   { section: 'support', meta: claimMeta, Comp: ClaimFinder, menu: 'Repeated Claim Finder', blurb: 'Find claims your docs repeat, and the copies that drifted.', chips: ['Pages', 'Claims', 'Drift'], out: 'Exports', outValue: '.md' },
   { section: 'ops', meta: omitMeta, Comp: OmittedSteps, menu: 'Omitted-Step Finder', blurb: 'Find pages that promise an outcome but leave out a step.', chips: ['Claims', 'Pages', 'Steps'], out: 'Exports', outValue: '.md' },
+  { section: 'release', meta: storyMeta, Comp: StoryReadiness, menu: 'Story Readiness', blurb: 'Score a ticket on nine things before the team starts.', chips: ['Story', 'Nine checks', 'Gaps'], out: 'Exports', outValue: '.md' },
   { section: 'release', meta: gateMeta, Comp: Gate, menu: 'Release Gate', blurb: 'Check smoke, contract, and a11y for a release call.', chips: ['Smoke', 'Contract', 'a11y'], verdict: 'GO', out: 'Verdict', outValue: 'GO / NO-GO' },
   { section: 'release', meta: triageMeta, Comp: Triage, menu: 'Release Triage', blurb: 'Paste a changelog to draft a triage brief.', chips: ['Markdown', 'Prompt'], out: 'Exports', outValue: '.md + prompt' },
   { section: 'release', meta: planMeta, Comp: TestPlan, menu: 'Release Test Plan', blurb: 'Paste release notes to get a regression checklist.', chips: ['Notes', 'Areas', 'Checks'], out: 'Exports', outValue: '.md' },
@@ -131,7 +134,7 @@ const APPS = [
 
 // The three groups, in the order they show in the left list and on the hub. The pill says where the work comes from, as on the portfolio.
 const SECTIONS = [
-  { id: 'release', title: 'Release', sub: 'Check a release, brief it, and plan its tests.', origin: 'Portfolio', order: ['release-triage', 'release-gate', 'release-test-plan'] },
+  { id: 'release', title: 'Release', sub: 'Check a story and a release, brief it, and plan its tests.', origin: 'Portfolio', order: ['story-readiness', 'release-triage', 'release-gate', 'release-test-plan'] },
   { id: 'support', title: 'Support', sub: 'Route support tickets and find repeated claims.', origin: 'Portfolio', order: ['escalation-router', 'claim-finder'] },
   { id: 'ops', title: 'Ops & AI', sub: 'Enrich alerts, find missing steps, and compare delivery numbers.', origin: 'Portfolio', order: ['alert-enrichment', 'omitted-steps', 'delivery-metrics'] },
 ].map((g) => ({ ...g, apps: APPS.filter((a) => a.section === g.id).sort((a, b) => g.order.indexOf(a.meta.slug) - g.order.indexOf(b.meta.slug)) }));

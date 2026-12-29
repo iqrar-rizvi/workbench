@@ -25,6 +25,7 @@ tests/plan.spec.js                 Release Test Plan: reading the notes, matchin
 tests/router.spec.js              Escalation Router: the rules, loops, overlaps, missing fields, the rules check, the screen (86 runs on two browsers)
 tests/alert.spec.js               Alert Enrichment: finding the customer, severity, response time, recent tickets, the first step, the tables, the screen (see the test count in CI)
 tests/delivery.spec.js            AI Delivery Metrics: reading the table, the medians, the words, small groups, the screen (see the test count in CI)
+tests/story.spec.js               Story Readiness: the nine word rules, the score and the verdict, limits, the Markdown, the screen (52 runs on two browsers)
 tests/omitted.spec.js             Omitted-Step Finder: the claims list, reading pages, word matching, links, the findings, limits, the screen (see the test count in CI)
 tests/claims.spec.js              Repeated Claim Finder: reading pages, repeated and drifted claims, limits, the screen (see the test count in CI)
 tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the three sections and their pills, the note and the About block, install, accessibility, phone width, no outgoing requests
@@ -84,6 +85,14 @@ Recent tickets are the customer's own (same account number), placed within the d
 The first step is the first of five rules that fits, and the card says why: (1) a related ticket is open, so link the alert to it rather than open a new one; (2) a related ticket with a known age was closed in the window, so reopen or link it, since the problem has come back; (3) three or more tickets are open, so check for a wider problem; (4) a Free plan and an alert that is stated as Low or Medium goes to the standard queue (an alert with no stated severity is never treated as not urgent); (5) otherwise start with the guide for this kind of alert and reply. The order puts what is already known about this problem ahead of the customer's plan, so a duplicate ticket is never opened.
 
 Bad rows never stop the page. A customer row with neither account number nor name, a ticket row with no subject or no account number, and any rows past the limits are ignored and counted in the notes. An unknown plan or status is blanked (a status becomes Open). Limits, said on the page when they apply: 30 customers, 60 tickets, 2,000 characters of alert, 40 characters a name, 80 a subject. A saved draft that was edited by hand or is broken still opens. Nothing is sent anywhere; Copy Markdown and Download .md only write text on this device.
+
+## How Story Readiness Decides
+
+Stories are split on lines like `=== Name ===` (text before the first such line is Story 1; empty stories are dropped). Each story is read as lines with heading, list and quote marks taken off, and each of nine dimensions has a plain word rule tested against one line at a time: actor (`as a` or a role word such as user, customer, admin, agent), goal (`I want`, `so that`, `wants to`), acceptance criteria (two lines with given or then, two unchecked boxes, or an Acceptance criteria line), scope (out of scope, only, will not), triggers (when, after, every day or week, schedule, click), data (field, record, format, limit, required), errors (error, invalid, fail, retry, unavailable), integrations (API, webhook, import, email, service) and security (permission, role, access, audit, private, consent). A found dimension shows the first matching line, cut to 140 characters; a missing one shows the question to ask.
+
+The score is how many of the nine were found. **Ready** needs 7 or more and an actor, a goal and acceptance criteria; 5 or more is **Almost ready**; fewer is **Not ready**. The worst story comes first, then by name. Up to 30 stories of 4,000 characters are read, and anything cut is said in a note.
+
+Limits: it checks words, not meaning, so a story can use the words without meeting the need (the report shows the matched line so a person can judge it). The rules are the same in every run, so the same stories always give the same report.
 
 ## How Omitted-Step Finder Decides
 
