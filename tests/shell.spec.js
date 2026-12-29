@@ -6,12 +6,12 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Workbench');
-  await expect(page.locator('.cards li')).toHaveCount(8);
+  await expect(page.locator('.cards li')).toHaveCount(9);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|\bwip\b|work in progress|\bdraft(?! a triage brief)/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only (Applecroft lives on the portfolio, not here).
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Escalation Router', 'Repeated Claim Finder', 'Alert Enrichment', 'Omitted-Step Finder', 'AI Delivery Metrics']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Story Readiness', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Escalation Router', 'Repeated Claim Finder', 'Alert Enrichment', 'Omitted-Step Finder', 'AI Delivery Metrics']);
   await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'Workbench', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
@@ -29,7 +29,7 @@ for (const slug of PARKED) {
     await expect(page.getByTestId('not-found')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to Workbench' }).click();
     await expect(page.locator('h1')).toHaveText('Workbench');
-    await expect(page.locator('.cards li')).toHaveCount(8);
+    await expect(page.locator('.cards li')).toHaveCount(9);
   });
 }
 
@@ -90,7 +90,7 @@ test('the left list and the hub group the apps under three headings, and each se
   await page.goto('./');
   // The same three groups, labels and order as the Workbench card on the portfolio's Projects section.
   const GROUPS = [
-    ['Release', 'Check a release, brief it, and plan its tests.', 'Portfolio', ['Release Triage', 'Release Gate', 'Release Test Plan']],
+    ['Release', 'Check a story and a release, brief it, and plan its tests.', 'Portfolio', ['Story Readiness', 'Release Triage', 'Release Gate', 'Release Test Plan']],
     ['Support', 'Route support tickets and find repeated claims.', 'Portfolio', ['Escalation Router', 'Repeated Claim Finder']],
     ['Ops & AI', 'Enrich alerts, find missing steps, and compare delivery numbers.', 'Portfolio', ['Alert Enrichment', 'Omitted-Step Finder', 'AI Delivery Metrics']],
   ];
@@ -208,7 +208,7 @@ test('the hub heading has the portfolio pattern: a heading, a one-line subheader
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Workbench');
   const sub = page.locator('main > .sub-l');
-  await expect(sub.locator('span').first()).toHaveText('8 browser tools · zero data uploaded');
+  await expect(sub.locator('span').first()).toHaveText('9 browser tools · zero data uploaded');
   await expect(sub.locator('.live')).toHaveText('Runs locally');
   await expect(sub.locator('.origin'), 'no pill under the Workbench heading').toHaveCount(0);
   const dot = sub.locator('.live i');
@@ -242,11 +242,12 @@ test('the hub shows each app as a card: a name, one short line, a preview strip,
   await expect(page.locator('.cards .local'), 'the subheader already says it runs locally').toHaveCount(0);
   await expect(tile.locator('.go')).toHaveText('Open →');
   await expect(page.locator('.lead')).toHaveCount(0);
+  await expect(byName('Story Readiness').locator('.d')).toHaveText('Score a ticket on nine things before the team starts.');
   // One line each, so the two preview strips sit on the same row.
   const top = async (n) => Math.round((await byName(n).locator('.strip').boundingBox()).y);
-  expect(await top('Release Gate')).toBe(await top('Release Triage')); // two cards of one section share a row
+  expect(await top('Story Readiness')).toBe(await top('Release Triage')); // the first two cards of a section share a row in two columns and in three
   const row = async (n) => { const m = await byName(n).locator('.meta').boundingBox(); return [Math.round(m.y), Math.round(m.height)]; };
-  expect(await row('Release Gate')).toEqual(await row('Release Triage'));
+  expect(await row('Story Readiness')).toEqual(await row('Release Triage'));
 });
 
 test('on a phone the panel becomes a strip at the top, and nothing sticks out', async ({ page }) => {
@@ -346,7 +347,7 @@ test('after Clear both tools say what to type, in the input and in the result pa
 
 test('every card in the hub opens an app in this tab; nothing in the cards leaves Workbench', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.cards a')).toHaveCount(8);
+  await expect(page.locator('.cards a')).toHaveCount(9);
   await expect(page.locator('.cards a[target]')).toHaveCount(0);
   await expect(page.locator('.rail ul a[target]'), 'the Tools list in the left panel stays inside Workbench too').toHaveCount(0);
   const hrefs = await page.locator('.cards a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
@@ -415,13 +416,16 @@ test('the hub grid: three columns for the three-tool sections on a wide screen, 
   const box = async (n) => page.locator('.cards li').filter({ has: page.locator('b', { hasText: n }) }).boundingBox();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
-  const [a, b, c, d, e] = [await box('Release Triage'), await box('Release Gate'), await box('Release Test Plan'), await box('Escalation Router'), await box('Repeated Claim Finder')];
-  expect([Math.round(a.y), Math.round(b.y)]).toEqual([Math.round(c.y), Math.round(c.y)]);
+  const [a, b, c, d, e, s0] = [await box('Release Triage'), await box('Release Gate'), await box('Release Test Plan'), await box('Escalation Router'), await box('Repeated Claim Finder'), await box('Story Readiness')];
+  // four tools in three columns: the first three share a row, the fourth wraps to the next row at the same width
+  expect([Math.round(s0.y), Math.round(a.y)]).toEqual([Math.round(b.y), Math.round(b.y)]);
+  expect(c.y).toBeGreaterThan(a.y + a.height - 1);
+  expect(Math.round(c.width)).toBe(Math.round(a.width));
   expect(Math.round(d.width)).toBe(Math.round(a.width));
   expect(Math.round(e.width)).toBe(Math.round(a.width));
   expect(Math.round(d.y)).toBe(Math.round(e.y));
   await page.setViewportSize({ width: 1100, height: 900 });
-  const [f, g, h] = [await box('Release Triage'), await box('Release Gate'), await box('Release Test Plan')];
+  const [f, g, h] = [await box('Story Readiness'), await box('Release Triage'), await box('Release Gate')];
   expect(Math.round(f.y)).toBe(Math.round(g.y));
   expect(h.y).toBeGreaterThan(f.y + f.height - 1);
 });
