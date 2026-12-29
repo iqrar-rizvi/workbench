@@ -72,7 +72,7 @@ Limits, said on the page when they apply: 30 pages, 60,000 characters a page, 80
 
 ## How Alert Enrichment Decides
 
-An alert is free text. It is read with spaces tidied, and only the first 2,000 characters count (the page says so). Two small tables sit beside it: customers (account number, name, plan, response time in hours) and tickets (reference, account number, subject, days ago, Open or Closed). The starter rows are invented. The same alert and the same tables always give the same card.
+An alert is free text. It is read with spaces tidied, and only the first 2,000 characters count (the page says so). Two small tables sit beside it: customers (account number, name, plan, response time in hours) and tickets (reference, account number, subject, days ago, Open or Closed). The starter rows are mock. The same alert and the same tables always give the same card.
 
 Severity is read where it is written as a label: sev1 to sev4 and p1 to p4 anywhere; critical, high, medium or low only at the very start of the alert, in brackets, or after "severity" or "priority". So "[CRITICAL] export failing" and "High: sync slow" count, but "low disk space" and "high CPU" do not. A word must stand on its own, so "highlight" is not "high". If several are written the worst is taken, and if none is written the card says the severity is not stated; nothing is guessed.
 
