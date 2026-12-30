@@ -70,7 +70,7 @@ export default function FormLinter() {
               </p>
               {r.templates.map((t, i) => (
                 <section className="planarea" key={`${i}-${t.name}`} aria-label={t.name} data-testid="lint-card" data-verdict={t.verdict === 'Clean' ? 'clean' : 'fixes'}>
-                  <h3>{t.name}: {t.passes} of 4 <em className={`status ${t.verdict === 'Clean' ? 'skip' : 'need'}`}>{t.verdict}</em></h3>
+                  <h3>{t.name}: {t.passes} of 4 <em className={`status ${t.verdict === 'Clean' ? 'pass' : 'need'}`}>{t.verdict}</em></h3>
                   <ul className="stepmarks">
                     {t.checks.map((c) => (
                       <li key={c.id} data-testid="lint-check" data-id={c.id} data-state={c.state}>

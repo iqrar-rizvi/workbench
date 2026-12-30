@@ -23,7 +23,8 @@ async function toJpeg(file) {
   return { jpeg: new Uint8Array(await blob.arrayBuffer()), width: c.width, height: c.height };
 }
 
-const TAG = { Passed: 'skip', Failed: 'need', Flaky: 'need', Skipped: 'skip' };
+// (the class skip is the skip-to-content link, so a passing test uses pass)
+const TAG = { Passed: 'pass', Failed: 'need', Flaky: 'need', Skipped: 'mute' };
 
 export default function EvidencePack() {
   const [s, setS] = useStored('evidence.draft', { text: EXAMPLES[0].text, at: 0 });

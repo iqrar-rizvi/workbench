@@ -26,8 +26,8 @@ tests/router.spec.js              Escalation Router: the rules, loops, overlaps,
 tests/alert.spec.js               Alert Enrichment: finding the customer, severity, response time, recent tickets, the first step, the tables, the screen (see the test count in CI)
 tests/delivery.spec.js            AI Delivery Metrics: reading the table, the medians, the words, small groups, the screen (see the test count in CI)
 tests/story.spec.js               Story Readiness: the nine word rules, the score and the verdict, limits, the Markdown, the screen (52 runs on two browsers)
-tests/linter.spec.js              Form Template Linter: the four checks, the field list, fonts and page numbers, limits, the Markdown, the screen (50 runs on two browsers)
-tests/evidence.spec.js            Test Evidence Pack: reading three result formats, matching screenshots, the PDF read back byte by byte, the screen and its download (50 runs on two browsers)
+tests/linter.spec.js              Form Template Linter: the four checks, the field list, fonts and page numbers, limits, the Markdown, the screen (62 runs on two browsers)
+tests/evidence.spec.js            Test Evidence Pack: reading three result formats, matching screenshots, the PDF read back byte by byte, the screen and its download (60 runs on two browsers)
 tests/omitted.spec.js             Omitted-Step Finder: the claims list, reading pages, word matching, links, the findings, limits, the screen (see the test count in CI)
 tests/claims.spec.js              Repeated Claim Finder: reading pages, repeated and drifted claims, limits, the screen (see the test count in CI)
 tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the three sections and their pills, the note and the About block, install, accessibility, phone width, no outgoing requests

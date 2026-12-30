@@ -184,6 +184,22 @@ test.describe('the Test Evidence Pack screen', () => {
     await expect(page.getByTestId('pack-page').nth(1)).toContainText('Failed');
     await expect(page.getByTestId('pack-page').nth(1)).toContainText('expected status 410, got 200');
   });
+  test('EP-40b every status tag is a visible word beside its test name, in both themes (a passing test is not hidden)', async ({ page }) => {
+    const tags = page.locator('[data-testid=pack-page] h3 em');
+    await expect(tags).toHaveText(['Passed', 'Failed', 'Flaky', 'Skipped', 'Passed']);
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+      for (const t of await tags.all()) {
+        const b = await t.boundingBox();
+        expect(b.x, 'on the page, not moved away').toBeGreaterThan(300);
+        expect(b.y).toBeGreaterThan(0);
+        const c = await t.evaluate((e) => [getComputedStyle(e).color, getComputedStyle(document.body).backgroundColor]);
+        const lum = (rgb) => { const [r, g, bl] = rgb.match(/[\d.]+/g).slice(0, 3).map((v) => { v = Number(v) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+        const [hi, lo] = [lum(c[0]), lum(c[1])].sort((x, y) => y - x);
+        expect((hi + 0.05) / (lo + 0.05), `${theme} ${await t.innerText()}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
   test('EP-41 Download PDF saves a real PDF with one summary page and a page for each test', async ({ page }) => {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PDF' }).click()]);
     expect(dl.suggestedFilename()).toBe('test-evidence-pack.pdf');

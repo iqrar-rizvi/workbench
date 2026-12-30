@@ -134,6 +134,13 @@ test.describe('the Form Template Linter screen', () => {
     await expect(page.getByTestId('lint-card')).toHaveCount(3);
     await expect(page.getByTestId('lint-card').last()).toContainText('Invoice: 4 of 4');
   });
+  test('FL-40b the Clean tag is on screen beside the template name, not hidden', async ({ page }) => {
+    const clean = page.getByTestId('lint-card').last().locator('h3 em');
+    await expect(clean).toHaveText('Clean');
+    const b = await clean.boundingBox();
+    expect(b.x).toBeGreaterThan(300);
+    expect(b.y).toBeGreaterThan(0);
+  });
   test('FL-41 each check says Pass, Fail or Not Applicable in words, with a mark hidden from screen readers, and a fail says what to do', async ({ page }) => {
     const card = page.getByTestId('lint-card').nth(1);
     await expect(card.getByTestId('lint-check')).toHaveCount(4);
