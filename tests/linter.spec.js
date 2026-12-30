@@ -65,6 +65,20 @@ test('FL-15 page number: {{page}}, {{pages}} or counter(page) passes; "Page 1 of
   expect(one('<p>nothing</p>', 'page').detail).toBe(CHECKS[3].ask);
 });
 
+test('FL-16 a tag written over several lines is still read: a logo, a font tag, and the line numbers are those of the tag', () => {
+  const split = 'p{margin:0}\n<img\n  class="company-logo"\n  src="a.svg">\n<font\n face="Arial">x</font>';
+  expect(one(split, 'logo')).toMatchObject({ state: 'pass', detail: expect.stringContaining('Line 2:') });
+  expect(fontFamilies(split)).toEqual([{ family: 'Arial', line: 5 }]);
+  expect(one('<p>\n{{logo}}</p>', 'logo').detail.startsWith('Line 2:')).toBe(true);
+});
+test('FL-17 built-in placeholders are matched without regard to capitals, and a template with only built-ins and a logo has no field to check', () => {
+  expect(one('{{Page}} of {{Pages}}', 'fields').state).toBe('na');
+  expect(one('{{page}} {{LOGO}}', 'fields').state).toBe('na');
+  expect(one('{{customer}} {{page}}', 'fields').detail).toBe('The one field exists in your data.');
+  expect(one('{{customer}} {{total}} {{page}}', 'fields').detail).toBe('All 2 fields exist in your data.');
+  expect(one('{{Page}}', 'page').state).toBe('pass');
+});
+
 // ---- the report ----
 test('FL-20 the worked examples give exactly the written results: Mixed has one clean form and two that need fixes, with the right checks failing', () => {
   const r = check(EXAMPLES[0].templates, parseFields(EXAMPLES[0].fields));
@@ -175,15 +189,17 @@ test.describe('the Form Template Linter screen', () => {
       await expect(page.locator('h1')).toHaveText('Form Template Linter');
     }
   });
-  test('FL-47 no accessibility violations in either theme with every example, 44px-class targets, and no sideways scroll at phone width', async ({ page }) => {
-    for (let round = 0; round < 3; round++) {
-      if (round) await page.getByRole('button', { name: 'Try Another Example' }).click();
+  for (const round of [0, 1, 2]) {
+    test(`FL-47.${round + 1} no accessibility violations in either theme with example ${round + 1}`, async ({ page }) => {
+      for (let i = 0; i < round; i++) await page.getByRole('button', { name: 'Try Another Example' }).click();
       for (const theme of ['light', 'dark']) {
         await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
         const r = await new AxeBuilder({ page }).analyze();
         expect(r.violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 80)}`), `${theme} ${round}`).toEqual([]);
       }
-    }
+    });
+  }
+  test('FL-47.4 buttons are at least 40px high, and nothing scrolls sideways at phone width', async ({ page }) => {
     for (const b of await page.locator('main button:visible').all()) expect(Math.round((await b.boundingBox()).height), await b.innerText()).toBeGreaterThanOrEqual(40);
     await page.setViewportSize({ width: 390, height: 800 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

@@ -131,7 +131,7 @@ export function matchShots(tests, files) {
   for (const pass of ['equal', 'contains']) {
     tests.forEach((_, ti) => {
       if (byTest[ti] !== undefined || names[ti].length < 3) return;
-      const fi = fs.findIndex((f, i) => !used.has(i) && f.length >= 3 && (pass === 'equal' ? f === names[ti] : f.includes(names[ti]) || names[ti].includes(f)));
+      const fi = fs.findIndex((f, i) => !used.has(i) && f.length >= 3 && (pass === 'equal' ? f === names[ti] : f.includes(names[ti])));
       if (fi >= 0) { byTest[ti] = fi; used.add(fi); }
     });
   }

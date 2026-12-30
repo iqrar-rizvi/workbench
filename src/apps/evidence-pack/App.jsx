@@ -53,13 +53,16 @@ export default function EvidencePack() {
   };
   const makePdf = async () => {
     setBusy(true); setNote('');
+    const images = {};
+    let bad = '';
+    for (const fi of Object.values(r.shots.byTest)) {
+      try { images[fi] = await toJpeg(files[fi]); } catch { bad = files[fi].name; break; }
+    }
+    if (bad) { setNote(`${bad} could not be read as a picture, so the PDF was not built. Remove it and try again.`); setBusy(false); return; }
     try {
-      const images = {};
-      const need = Object.values(r.shots.byTest);
-      for (const fi of need) images[fi] = await toJpeg(files[fi]);
       save(new Blob([buildPdf(toPack(r, images))], { type: 'application/pdf' }), 'test-evidence-pack.pdf');
       setNote(`Saved test-evidence-pack.pdf with ${r.counts.tests + Math.max(1, Math.ceil(r.counts.tests / ROWS_PER_SUMMARY))} pages.`);
-    } catch { setNote('A screenshot could not be read, so the PDF was not built. Remove it and try again.'); }
+    } catch { setNote('The PDF could not be built from these results.'); }
     setBusy(false);
   };
   const ready = r.state === 'ready';

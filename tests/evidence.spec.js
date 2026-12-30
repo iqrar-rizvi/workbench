@@ -95,6 +95,8 @@ test('EP-10 a screenshot goes to the test whose name its file name contains; an 
   const r = check('Passed | Sign in | ok\nFailed | Export CSV | bad', ['stray.png', 'x.png']);
   expect(r.issues).toEqual(['2 screenshot files matched no test and are left out: stray.png, x.png.']);
   expect(matchShots([{ name: 'ab' }], ['ab.png']).byTest).toEqual({});
+  // a short file name is not matched to a longer test name that merely contains it
+  expect(matchShots([{ name: 'Reset a password after login expires' }], ['login.png'])).toEqual({ byTest: {}, unmatched: [0] });
 });
 
 // ---- the PDF ----
@@ -143,6 +145,13 @@ test('EP-25 long lines are wrapped at the width of the page, a word longer than 
   expect(s).toContain('(line 24)');
   expect(s).not.toContain('(line 25)');
   expect(s).toContain('(\\(5 more lines not shown\\))');
+});
+test('EP-28 a long test name is cut on the summary page with three dots, and a short one is not', () => {
+  const long = 'word '.repeat(20).trim();
+  const s = text(pdfOf(`Passed | ${long} | x\nPassed | Short name | x`));
+  expect(wrap(long, 66).length).toBeGreaterThan(1);
+  expect(s).toContain(`(${wrap(long, 66)[0]}...) Tj`);
+  expect(s).toContain('(Short name) Tj');
 });
 test('EP-26 a screenshot becomes a picture on its test page, and only that page', () => {
   const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xd9]);
@@ -238,16 +247,18 @@ test.describe('the Test Evidence Pack screen', () => {
       await expect(page.locator('h1')).toHaveText('Test Evidence Pack');
     }
   });
-  test('EP-48 no accessibility violations in either theme with every example and a screenshot, buttons at least 40px high, and no sideways scroll at phone width', async ({ page }) => {
-    await page.getByTestId('file-shots').setInputFiles({ name: 'sign-in-with-a-valid-account.png', mimeType: 'image/png', buffer: PNG });
-    for (let round = 0; round < 3; round++) {
-      if (round) await page.getByRole('button', { name: 'Try Another Example' }).click();
+  for (const round of [0, 1, 2]) {
+    test(`EP-48.${round + 1} no accessibility violations in either theme with example ${round + 1} and a screenshot`, async ({ page }) => {
+      await page.getByTestId('file-shots').setInputFiles({ name: 'sign-in-with-a-valid-account.png', mimeType: 'image/png', buffer: PNG });
+      for (let i = 0; i < round; i++) await page.getByRole('button', { name: 'Try Another Example' }).click();
       for (const theme of ['light', 'dark']) {
         await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
         const r = await new AxeBuilder({ page }).analyze();
         expect(r.violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 80)}`), `${theme} ${round}`).toEqual([]);
       }
-    }
+    });
+  }
+  test('EP-48.4 buttons are at least 40px high, and nothing scrolls sideways at phone width', async ({ page }) => {
     for (const b of await page.locator('main button:visible').all()) expect(Math.round((await b.boundingBox()).height), await b.innerText()).toBeGreaterThanOrEqual(40);
     await page.setViewportSize({ width: 390, height: 800 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

@@ -89,7 +89,8 @@ function summaryPages(pack, firstTestPage) {
       const idx = c * ROWS_PER_SUMMARY + i;
       p.text('F3', 9, M, y, String(firstTestPage + idx));
       p.text('F4', 9, M + 40, y, t.status.toUpperCase(), COLORS[t.status]);
-      p.text('F3', 9, M + 100, y, wrap(t.name, 66)[0] + (t.name.length > 66 ? '...' : ''));
+      const w = wrap(t.name, 66);
+      p.text('F3', 9, M + 100, y, w.length > 1 ? `${w[0]}...` : w[0]);
       y -= 15;
     });
     pages.push(p);

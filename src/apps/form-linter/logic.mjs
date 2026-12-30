@@ -70,27 +70,24 @@ export function placeholders(text) {
 }
 
 // A logo is an img or svg whose alt, class, id, src, title or aria-label says logo; or the {{logo}} placeholder.
+const lineAt = (text, index) => String(text).slice(0, index).split('\n').length;
 function findLogo(text) {
-  const lines = String(text).split('\n');
-  for (let i = 0; i < lines.length; i++) {
-    for (const m of lines[i].matchAll(/<(img|svg)\b[^>]*>/gi)) if (/logo/i.test(m[0])) return { line: i + 1, text: cut(m[0]) };
-    if (/\{\{\s*logo\b/i.test(lines[i])) return { line: i + 1, text: cut(lines[i]) };
-  }
-  return null;
+  const t = String(text);
+  for (const m of t.matchAll(/<(img|svg)\b[^>]*>/gi)) if (/logo/i.test(m[0])) return { line: lineAt(t, m.index), text: cut(m[0]) };
+  const p = /\{\{\s*logo\b/i.exec(t);
+  return p ? { line: lineAt(t, p.index), text: cut(t.split('\n')[lineAt(t, p.index) - 1]) } : null;
 }
 
 // Every font-family set in a style block, a style attribute or a font tag. The first name in each list is the family; generic names alone are ignored.
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'inherit', 'initial', 'unset']);
 export function fontFamilies(text) {
-  const out = [];
-  String(text).split('\n').forEach((line, i) => {
-    for (const m of line.matchAll(/font-family\s*:\s*([^;}"'\n]*(?:"[^"]*"|'[^']*')?[^;}\n"']*)/gi)) {
-      const first = m[1].split(',')[0].trim().replace(/^["']|["']$/g, '').trim();
-      if (first && !GENERIC.has(first.toLowerCase())) out.push({ family: first, line: i + 1 });
-    }
-    for (const m of line.matchAll(/<font\b[^>]*\bface\s*=\s*["']?([^"'>,]+)/gi)) out.push({ family: m[1].trim(), line: i + 1 });
-  });
-  return out;
+  const t = String(text), out = [];
+  for (const m of t.matchAll(/font-family\s*:\s*([^;}"'\n]*(?:"[^"]*"|'[^']*')?[^;}\n"']*)/gi)) {
+    const first = m[1].split(',')[0].trim().replace(/^["']|["']$/g, '').trim();
+    if (first && !GENERIC.has(first.toLowerCase())) out.push({ family: first, line: lineAt(t, m.index) });
+  }
+  for (const m of t.matchAll(/<font\b[^>]*?\bface\s*=\s*["']?([^"'>,]+)/gi)) out.push({ family: m[1].trim(), line: lineAt(t, m.index) });
+  return out.sort((x, y) => x.line - y.line);
 }
 
 // A page number is {{page}} or {{pages}}, or the CSS counter(page). A written-out "Page 1 of 2" is not one: it prints the same on every page.
@@ -118,11 +115,12 @@ export function lintTemplate(tpl, known) {
     : { id: 'logo', name: 'Logo', state: 'fail', detail: CHECKS[0].ask });
 
   const used = placeholders(text);
-  const unknown = known.length ? [...new Map(used.filter((p) => !knownSet.has(p.name) && !BUILT_IN.includes(p.name) && p.name.toLowerCase() !== 'logo').reverse().map((p) => [p.name, p])).values()].reverse() : [];
+  const own = used.filter((p) => !BUILT_IN.includes(p.name.toLowerCase()) && p.name.toLowerCase() !== 'logo');
+  const unknown = known.length ? [...new Map(own.filter((p) => !knownSet.has(p.name)).reverse().map((p) => [p.name, p])).values()].reverse() : [];
   if (!known.length) checks.push({ id: 'fields', name: 'Fields', state: 'na', detail: 'Add the list of fields your data has, and each placeholder is checked against it.' });
-  else if (!used.length) checks.push({ id: 'fields', name: 'Fields', state: 'na', detail: 'The template has no {{placeholders}}, so there is no field to check.' });
+  else if (!own.length) checks.push({ id: 'fields', name: 'Fields', state: 'na', detail: 'The template has no {{placeholders}}, so there is no field to check.' });
   else if (unknown.length) checks.push({ id: 'fields', name: 'Fields', state: 'fail', detail: `${unknown.length === 1 ? 'This field is' : 'These fields are'} not in your data: ${unknown.map((p) => `${p.name} (line ${p.line})`).join(', ')}.`, items: unknown.map((p) => p.name) });
-  else checks.push({ id: 'fields', name: 'Fields', state: 'pass', detail: `All ${new Set(used.map((p) => p.name).filter((n) => !BUILT_IN.includes(n))).size} fields exist in your data.` });
+  else checks.push({ id: 'fields', name: 'Fields', state: 'pass', detail: (() => { const n = new Set(own.map((p) => p.name)).size; return n === 1 ? 'The one field exists in your data.' : `All ${n} fields exist in your data.`; })() });
 
   const fams = fontFamilies(text);
   const distinct = [...new Map(fams.map((f) => [f.family.toLowerCase(), f])).values()];
