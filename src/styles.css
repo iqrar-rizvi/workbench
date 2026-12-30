@@ -505,3 +505,7 @@ html.dv-on{overflow:hidden}
 .head-row .sub{margin:0;flex:1 1 280px}
 .head-row .bar{margin:0;flex:0 1 auto;min-width:0}
 @media(max-width:700px){.head-row .bar{flex-basis:100%}}
+
+.proof{font:13px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--page);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;margin:6px 0 0;max-height:220px;overflow:auto;color:var(--text)}
+.proof:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.status.pass{color:var(--yes);border-color:var(--yes)}.status.mute{color:var(--text-2)}

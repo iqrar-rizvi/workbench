@@ -26,6 +26,8 @@ tests/router.spec.js              Escalation Router: the rules, loops, overlaps,
 tests/alert.spec.js               Alert Enrichment: finding the customer, severity, response time, recent tickets, the first step, the tables, the screen (see the test count in CI)
 tests/delivery.spec.js            AI Delivery Metrics: reading the table, the medians, the words, small groups, the screen (see the test count in CI)
 tests/story.spec.js               Story Readiness: the nine word rules, the score and the verdict, limits, the Markdown, the screen (52 runs on two browsers)
+tests/linter.spec.js              Form Template Linter: the four checks, the field list, fonts and page numbers, limits, the Markdown, the screen (62 runs on two browsers)
+tests/evidence.spec.js            Test Evidence Pack: reading three result formats, matching screenshots, the PDF read back byte by byte, the screen and its download (60 runs on two browsers)
 tests/omitted.spec.js             Omitted-Step Finder: the claims list, reading pages, word matching, links, the findings, limits, the screen (see the test count in CI)
 tests/claims.spec.js              Repeated Claim Finder: reading pages, repeated and drifted claims, limits, the screen (see the test count in CI)
 tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the three sections and their pills, the note and the About block, install, accessibility, phone width, no outgoing requests
@@ -113,6 +115,27 @@ The table is read from a header row, comma or tab separated (the first line deci
 For each group (AI-assisted and not) the page gives the number of changes and the middle value (median) of days to merge, review rounds and lines changed, and the share of changes marked fixed within 7 days among the rows that say yes or no. A blank optional cell is left out, never counted as zero. The median of an even count is the mean of the two centre values.
 
 Each number gets a word: Lower, Higher, or About the same when the two values are equal or within 10% of the larger. A group with fewer than 5 changes is shown but not compared, and the notes name it. The page never says AI is the cause: it says the numbers describe the pasted changes and do not show why the groups differ. Commas inside a cell are not supported (a title with a comma shifts the columns, so paste tab-separated). A column named Reverted or Failed is not used, because yes would mean the bad outcome. A number is compared only when each group has at least 5 rows that have it. Limits: it reads only what is pasted, and it cannot tell which changes used AI, since that column is the person's own marking.
+
+## How Test Evidence Pack Decides
+
+Results are read three ways, chosen by the first character: `{` is Playwright JSON (every test in every nested suite; `expected` is Passed, `unexpected` is Failed with the last attempt's error as the proof, `flaky` is Flaky with the number of retries and the first error, `skipped` is Skipped; terminal colour codes are removed), `<` is JUnit XML (a failure or error is Failed with its message and text, a skipped mark is Skipped, otherwise Passed with the time as the proof; XML entities are read), and anything else is plain lines, `Status | Test name | proof`, where a line that starts with spaces adds to the proof above it and a bad line is skipped and named. An unknown status in a Playwright report refuses the file instead of guessing.
+
+A screenshot belongs to the test whose name its file name contains (both are lowercased and cut into words joined by hyphens). A file named exactly like a test wins over one whose name only contains the test's name (a shorter file name is never matched to a longer test name), each file is used once, and files that match nothing are named in a note and left out. Pictures are turned into JPEG on a white background in the browser, no wider than 1,600 pixels, and embedded as they are.
+
+`pdf.mjs` writes the PDF itself: Letter pages, the four built-in fonts, filled boxes and JPEG pictures, with the cross-reference table computed from the real byte offsets. Courier is a fixed-width font, so lines are wrapped exactly (59 characters for a name, 90 for proof) with no width tables. There is one summary page for each 36 tests, then a page for each test: its position, name, a coloured box holding the status word in white on a dark colour (4.5 to 1 or better for all four), the proof (up to 24 lines, then a count of the lines left out) and the picture. Text outside Latin-1 becomes a question mark, and brackets and backslashes are escaped. There is no date or random number inside, so the same results always give the same bytes. The tests read the file back: every cross-reference entry must point at its own object, the page count must agree with the page tree, and the text must be where it should be.
+
+Limits, said on the page when they apply: 200 tests, 160 characters in a name, 1,500 in a proof, 5 MB of results, 60 screenshots. A very large result text may be too big for the browser to remember after a reload (the page still uses it), and one picture that cannot be read is named in the message instead of building a PDF without it.
+
+## How Form Template Linter Decides
+
+One box holds every template (a line like `=== Invoice ===` starts one) and a second holds the fields your data has, one for each line or comma. Four checks run on each template, as plain patterns:
+
+- **Logo:** an `img` or `svg` tag whose text says logo (its alt, class, id, source, title or label), or a `{{logo}}` placeholder.
+- **Fields:** every `{{placeholder}}` must be in the field list (case counts). The marks `!`, `:20`, `:>10` and `|money` are taken off, block lines such as `{{#items}}` are not fields, and `{{page}}` and `{{pages}}` are built in. With no field list, or no placeholders, the check says Not Applicable.
+- **Fonts:** the first name in each `font-family` list (and each font tag) is the family (the `font:` shorthand and web font links are not read); generic names alone (serif, sans-serif, monospace) are ignored; two or more different families fail and are named with their lines. No font set is Not Applicable.
+- **Page number:** `{{page}}`, `{{pages}}` or the CSS `counter(page)`. A written-out Page 1 of 2 fails and the message says it prints the same on every page.
+
+A template is Clean with no failed check. The worst template comes first, then by name. Limits: 20 templates, 8,000 characters each, 200 fields. It checks patterns, not looks, so a clean template can still print badly: open a test print.
 
 ## Parked Apps
 
