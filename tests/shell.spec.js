@@ -66,7 +66,7 @@ test('there is no info button in the header; the note and what the tool is sit o
   await expect(page.getByRole('button', { name: /About/ })).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const note = page.locator('main > .prov-note');
-  await expect(note).toHaveText('Built with Claude and reviewed by me using illustrative examples; nothing you enter leaves this device. Small tools paired with my training, enablement, and QA work, each backed by rule tests.');
+  await expect(note).toHaveText('Built with Claude and reviewed by me using mock examples; nothing you enter leaves this device. Small tools paired with my training, enablement, and QA work, each backed by rule tests.');
   await expect(page.getByText('About the Workbench')).toHaveCount(0);
   await expect(page.locator('footer.foot')).not.toContainText('Built with Claude');
   const y = async (l) => (await l.boundingBox()).y;

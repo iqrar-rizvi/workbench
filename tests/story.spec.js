@@ -193,3 +193,12 @@ test.describe('the Story Readiness screen', () => {
     await expect(page.getByTestId('story-verdict')).toContainText('1 of 1 story is ready');
   });
 });
+
+test('SR-51 the Ready tag is visible beside the story name: the skip-link class no longer moves it off screen', async ({ page }) => {
+  await page.goto('./#/story-readiness');
+  const tag = page.getByTestId('story-card').last().locator('h3 em');
+  await expect(tag).toHaveText('Ready');
+  await tag.scrollIntoViewIfNeeded();
+  await expect(tag).toBeInViewport();
+  await expect(page.locator('a.skip')).toHaveCount(1);
+});
