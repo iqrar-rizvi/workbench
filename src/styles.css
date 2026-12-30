@@ -12,7 +12,7 @@ h1,h2,h3{margin:0;font-weight:600;line-height:1.2;letter-spacing:-.01em}p{margin
 a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.skip{position:absolute;left:16px;top:-60px;background:var(--text);color:var(--page);padding:8px 14px;border-radius:6px;z-index:30}.skip:focus{top:12px}
+a.skip{position:absolute;left:16px;top:-60px;background:var(--text);color:var(--page);padding:8px 14px;border-radius:6px;z-index:30}a.skip:focus{top:12px}
 
 
 :root{--hair:color-mix(in srgb,var(--text) 11%,transparent);--sc:#b4532f;--on-sc:#fff;--warn-bg:#fef3c7;--warn-line:#d97706;--warn-text:#78350f;--yes:#15803d;--no:#b91c1c}

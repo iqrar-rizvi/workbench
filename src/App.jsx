@@ -25,7 +25,7 @@ import EvidencePack from './apps/evidence-pack/App.jsx';
 import { META as packMeta } from './apps/evidence-pack/logic.mjs';
 
 export const HUB = 'Workbench';
-export const NOTE = 'Built with Claude and reviewed by me using illustrative examples; nothing you enter leaves this device. Small tools paired with my training, enablement, and QA work, each backed by rule tests.';
+export const NOTE = 'Built with Claude and reviewed by me using mock examples; nothing you enter leaves this device. Small tools paired with my training, enablement, and QA work, each backed by rule tests.';
 
 const Icon = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{d}</svg>;
 const SOCIAL = [
