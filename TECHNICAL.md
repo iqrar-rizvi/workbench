@@ -28,6 +28,9 @@ tests/delivery.spec.js            AI Delivery Metrics: reading the table, the me
 tests/story.spec.js               Story Readiness: the nine word rules, the score and the verdict, limits, the Markdown, the screen (52 runs on two browsers)
 tests/linter.spec.js              Form Template Linter: the four checks, the field list, fonts and page numbers, limits, the Markdown, the screen (62 runs on two browsers)
 tests/evidence.spec.js            Test Evidence Pack: reading three result formats, matching screenshots, the PDF read back byte by byte, the screen and its download (60 runs on two browsers)
+tests/slots.spec.js               Image and Icon Slot Audit: the rule and slot readers, the six findings, worst first, limits, the Markdown, the screen (74 runs on two browsers)
+tests/shards.spec.js              Duration-Balanced Shards: reading durations, longest-first and the usual split, the saving, the floor, 200 mock lists, the screen (56 runs on two browsers)
+tests/diagram.spec.js             Tests as Diagrams: steps, decisions and titles, the SVG read back by the browser, escaping, the Mermaid text, the written version, the screen (68 runs on two browsers)
 tests/omitted.spec.js             Omitted-Step Finder: the claims list, reading pages, word matching, links, the findings, limits, the screen (see the test count in CI)
 tests/claims.spec.js              Repeated Claim Finder: reading pages, repeated and drifted claims, limits, the screen (see the test count in CI)
 tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the three sections and their pills, the note and the About block, install, accessibility, phone width, no outgoing requests
@@ -136,6 +139,37 @@ One box holds every template (a line like `=== Invoice ===` starts one) and a se
 - **Page number:** `{{page}}`, `{{pages}}` or the CSS `counter(page)`. A written-out Page 1 of 2 fails and the message says it prints the same on every page.
 
 A template is Clean with no failed check. The worst template comes first, then by name. Limits: 20 templates, 8,000 characters each, 200 fields. It checks patterns, not looks, so a clean template can still print badly: open a test print.
+
+## How Image and Icon Slot Audit Decides
+
+Slots are read one on each line as `name | kind | file | size | alt text or label | used` (a pipe or a tab splits; a heading line that starts with Slot, a blank line and a # comment are skipped; a line with fewer than four cells is named and skipped). The rules are one line for each kind: `kind | smallest | largest | shape`, where shape is a ratio such as 1:1 or the word any. The default rules are an icon of 16x16 to 128x128, square, and an image of 320x180 to 2400x1600, any shape. A rule line that cannot be read, or repeats a kind, is named and skipped.
+
+Six findings, each a plain rule on the pasted text, each with a weight so the worst slot comes first (a missing label 4, a size or shape 3, no rule for the kind, no file, a repeated file 2, not used 1; then by name):
+
+- **Label:** no alt text (image) or label (icon). The alt text `decorative` is allowed on an image, and is a finding on an icon.
+- **Size:** smaller than the smallest or bigger than the largest on either side, or a size that is not written like 64x64.
+- **Shape:** the width to height ratio must be within 2% of the rule's ratio; the message gives the shape it found, reduced (32x24 is 4:3).
+- **Repeated file:** the same file name (without regard to capitals, a leading ./ or spaces) in two slots; each slot names the others.
+- **No rule:** a kind with no rule says its size and shape were not checked, instead of passing. A slot with no file name is a finding too.
+- **Unused:** the used cell is no, n, false, 0 or unused.
+
+Limits: 300 slots, 20 rules. It checks the pasted text only: nothing is opened, loaded or measured, so a wrong size in the list is trusted, and good alt text is something only a person can judge.
+
+## How Duration-Balanced Shards Decides
+
+Each line is `name | duration` (the last bar or tab splits, so a name may hold a bar). A duration is plain seconds, or numbers with units (ms, s, sec, m, min, h), joined or spaced, such as 850ms, 12.5s or 1m 30s; a line that is not a duration is named and skipped.
+
+The balanced split is `longest first`: tests are sorted longest to shortest (ties by name, then by position) and each goes to the shard with the least time so far (ties to the lowest shard number). It is a well-known rule of thumb that is never worse than 4/3 of the best possible split, and the same tests always give the same shards, whatever their order in the list. The usual split cuts the tests in the order given into runs with the same number of tests (the extra ones to the first shards). For both, the page shows each shard's total, the wall-clock time (the slowest shard), the gap between the slowest and fastest shard, and the time and whole percent saved. A run can never finish before its longest test, so when that test is longer than an even share the page says it sets the floor. Shard counts are 1 to 20, and never more than the tests; changes are said out loud. Limits: 1,000 tests, 160 characters in a name. Durations are the ones pasted, not measured, and the split does not know about tests that cannot run together.
+
+## How Tests as Diagrams Decides
+
+The list is read as titles when any line has a > (or a chevron) with a space on each side, and as steps otherwise. Bullets and numbers at the start of a line are dropped.
+
+**Steps** (one test): each line is a box, joined in order. A line ending in ? is a decision (a diamond): the next step follows its yes arrow, and a line starting No:, Else: or Otherwise: is its no branch, drawn to the right; a second No: line straight after carries on from the first. A No: line with no question above it is a normal step and the page says so. Limit: 60 steps.
+
+**Titles** (many tests): each line is split at > into levels (up to 6; the rest is joined into the last box). Levels with the same name, without regard to capitals, are one suite, a repeated title is drawn once and counted in a note, and a title with no > is a test on its own. The tree is drawn left to right. Limit: 200 titles.
+
+The picture is built by `logic.mjs` as an SVG string with no library: text is wrapped by word, every label is escaped, and the colours are CSS variables with light fallbacks, so it follows the theme on the page and still looks right as a downloaded .svg. It has a title and a description, and the same content is written out as a list under it, and as Mermaid text (`flowchart TD` for steps, `LR` for titles). The tests read the SVG back with the browser's own XML parser and check that no two boxes overlap. Limits: labels are cut at 120 characters; the picture shows what was written, and it cannot tell whether the steps are right.
 
 ## Parked Apps
 

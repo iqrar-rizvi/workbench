@@ -509,3 +509,24 @@ html.dv-on{overflow:hidden}
 .proof{font:13px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--page);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;margin:6px 0 0;max-height:220px;overflow:auto;color:var(--text)}
 .proof:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 .status.pass{color:var(--yes);border-color:var(--yes)}.status.mute{color:var(--text-2)}
+
+/* Image and Icon Slot Audit, Duration-Balanced Shards, Tests as Diagrams */
+.kind{font-size:13px;font-weight:400;color:var(--text-2);margin-left:6px}
+.shardset{margin:14px 0 6px}
+.shardset .sub-h{margin:0 0 6px;font-size:15px;font-weight:600}
+.shardbars{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.shardbars li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.shardbars .sbar{display:block;height:14px;border-radius:7px;background:var(--card);border:1px solid var(--hair);overflow:hidden}
+.shardbars .sbar i{display:block;height:100%;background:var(--accent)}
+.shardbars .scount{color:var(--text-2)}
+.shardtable{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+.shardtable th,.shardtable td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--hair)}
+.shardtests{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:14px}
+.shardtests li{display:flex;justify-content:space-between;gap:12px}
+.shardtests b{font-weight:600;white-space:nowrap}
+.diagram{overflow:auto;border:1px solid var(--hair);border-radius:12px;background:var(--page);max-height:560px;margin:8px 0}
+.diagram:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.diagram svg{display:block;max-width:none}
+.outline-h{font-size:16px;margin:14px 0 6px}
+.outline{margin:0;padding-left:20px;font-size:14px;display:grid;gap:3px}
+.mermaid{margin:12px 0}.mermaid summary{cursor:pointer;font-weight:600;min-height:32px}
