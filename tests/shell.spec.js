@@ -6,12 +6,12 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Workbench');
-  await expect(page.locator('.cards li')).toHaveCount(11);
+  await expect(page.locator('.cards li')).toHaveCount(14);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|\bwip\b|work in progress|\bdraft(?! a triage brief)/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only (Applecroft lives on the portfolio, not here).
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Story Readiness', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Test Evidence Pack', 'Escalation Router', 'Repeated Claim Finder', 'Alert Enrichment', 'Omitted-Step Finder', 'Form Template Linter', 'AI Delivery Metrics']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'Workbench', 'Story Readiness', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Test Evidence Pack', 'Duration-Balanced Shards', 'Tests as Diagrams', 'Escalation Router', 'Repeated Claim Finder', 'Alert Enrichment', 'Omitted-Step Finder', 'Form Template Linter', 'Image and Icon Slot Audit', 'AI Delivery Metrics']);
   await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'Workbench', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
@@ -29,7 +29,7 @@ for (const slug of PARKED) {
     await expect(page.getByTestId('not-found')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to Workbench' }).click();
     await expect(page.locator('h1')).toHaveText('Workbench');
-    await expect(page.locator('.cards li')).toHaveCount(11);
+    await expect(page.locator('.cards li')).toHaveCount(14);
   });
 }
 
@@ -90,9 +90,9 @@ test('the left list and the hub group the apps under three headings, and each se
   await page.goto('./');
   // The same three groups, labels and order as the Workbench card on the portfolio's Projects section.
   const GROUPS = [
-    ['Release', 'Check a story and a release, brief it, plan its tests, and pack the proof.', 'Portfolio', ['Story Readiness', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Test Evidence Pack']],
+    ['Release', 'Check a story and a release, brief it, plan its tests, pack the proof, split the shards and draw the tests.', 'Portfolio', ['Story Readiness', 'Release Triage', 'Release Gate', 'Release Test Plan', 'Test Evidence Pack', 'Duration-Balanced Shards', 'Tests as Diagrams']],
     ['Support', 'Route support tickets and find repeated claims.', 'Portfolio', ['Escalation Router', 'Repeated Claim Finder']],
-    ['Ops & AI', 'Enrich alerts, find missing steps, lint form templates, and compare delivery numbers.', 'Portfolio', ['Alert Enrichment', 'Omitted-Step Finder', 'Form Template Linter', 'AI Delivery Metrics']],
+    ['Ops & AI', 'Enrich alerts, find missing steps, lint form templates, audit image slots, and compare delivery numbers.', 'Portfolio', ['Alert Enrichment', 'Omitted-Step Finder', 'Form Template Linter', 'Image and Icon Slot Audit', 'AI Delivery Metrics']],
   ];
   await expect(page.locator('.rail .rail-h')).toHaveText(GROUPS.map((g) => g[0]));
   expect(GROUPS.flatMap((g) => g[3]).length, 'every tool is in exactly one section').toBe(await page.locator('.cards li').count());
@@ -208,7 +208,7 @@ test('the hub heading has the portfolio pattern: a heading, a one-line subheader
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Workbench');
   const sub = page.locator('main > .sub-l');
-  await expect(sub.locator('span').first()).toHaveText('11 browser tools · zero data uploaded');
+  await expect(sub.locator('span').first()).toHaveText('14 browser tools · zero data uploaded');
   await expect(sub.locator('.live')).toHaveText('Runs locally');
   await expect(sub.locator('.origin'), 'no pill under the Workbench heading').toHaveCount(0);
   const dot = sub.locator('.live i');
@@ -347,7 +347,7 @@ test('after Clear both tools say what to type, in the input and in the result pa
 
 test('every card in the hub opens an app in this tab; nothing in the cards leaves Workbench', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.cards a')).toHaveCount(11);
+  await expect(page.locator('.cards a')).toHaveCount(14);
   await expect(page.locator('.cards a[target]')).toHaveCount(0);
   await expect(page.locator('.rail ul a[target]'), 'the Tools list in the left panel stays inside Workbench too').toHaveCount(0);
   const hrefs = await page.locator('.cards a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
