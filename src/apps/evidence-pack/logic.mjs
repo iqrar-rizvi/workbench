@@ -8,7 +8,7 @@ export const META = {
   sub: 'Turn test results and screenshots into one PDF.',
   intro: 'Paste or load test results and add screenshots, and get one PDF with a page for each test: its name, a status tag and the proof text.',
   how: 'Results can be Playwright JSON, JUnit XML, or plain lines like Passed | Test name | proof. A screenshot goes on the page of the test whose name its file name contains. The PDF is built on this device and nothing is sent anywhere.',
-  source: { label: 'QA Automation Platform', href: 'https://iqrar-rizvi.github.io/qa-automation-platform/' },
+  source: { label: 'QA Automation Platform', href: 'https://github.com/rizvihiqrar/qa-automation-platform' },
 };
 
 export const LIMITS = { tests: 200, proofChars: 1500, nameChars: 160, bytes: 5_000_000 };
