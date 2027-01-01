@@ -31,6 +31,9 @@ tests/evidence.spec.js            Test Evidence Pack: reading three result forma
 tests/slots.spec.js               Image and Icon Slot Audit: the rule and slot readers, the six findings, worst first, limits, the Markdown, the screen (74 runs on two browsers)
 tests/shards.spec.js              Duration-Balanced Shards: reading durations, longest-first and the usual split, the saving, the floor, 200 mock lists, the screen (56 runs on two browsers)
 tests/diagram.spec.js             Tests as Diagrams: steps, decisions and titles, the SVG read back by the browser, escaping, the Mermaid text, the written version, the screen (68 runs on two browsers)
+tests/hygiene.spec.js             Workflow Hygiene Check: reading CSV and dates, the seven checks, the as-of date, missing columns, limits, the Markdown, loading a file, the screen (72 runs on two browsers)
+tests/sortcompare.spec.js         Sort-Option Comparison: the normal curve, reading clicks and ratings, hand-worked z-tests, the three answers, limits, the Markdown, the screen (60 runs on two browsers)
+tests/shadow.spec.js              Shadow-Mode Comparator: reading results, the five kinds of difference, the tolerance, common changes, long groups, limits, the Markdown, loading two files, the screen (58 runs on two browsers)
 tests/omitted.spec.js             Omitted-Step Finder: the claims list, reading pages, word matching, links, the findings, limits, the screen (see the test count in CI)
 tests/claims.spec.js              Repeated Claim Finder: reading pages, repeated and drifted claims, limits, the screen (see the test count in CI)
 tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the three sections and their pills, the note and the About block, install, accessibility, phone width, no outgoing requests
@@ -170,6 +173,39 @@ The list is read as titles when any line has a > (or a chevron) with a space on 
 **Titles** (many tests): each line is split at > into levels (up to 6; the rest is joined into the last box). Levels with the same name, without regard to capitals, are one suite, a repeated title is drawn once and counted in a note, and a title with no > is a test on its own. The tree is drawn left to right. Limit: 200 titles.
 
 The picture is built by `logic.mjs` as an SVG string with no library: text is wrapped by word, every label is escaped, and the colours are CSS variables with light fallbacks, so it follows the theme on the page and still looks right as a downloaded .svg. It has a title and a description, and the same content is written out as a list under it, and as Mermaid text (`flowchart TD` for steps, `LR` for titles). The tests read the SVG back with the browser's own XML parser and check that no two boxes overlap. Limits: labels are cut at 120 characters; the picture shows what was written, and it cannot tell whether the steps are right.
+
+## How Workflow Hygiene Check Decides
+
+The export is read as CSV (quoted cells, doubled quotes, and commas or line breaks inside quotes all work; a tab-separated paste from a spreadsheet works too). The first row is the heading row. Columns are found by name in any case: Key (or Issue key), Status, and then Summary (Title), Type (Issue Type), Assignee (Owner), Priority, Created, Updated (Last Updated) and Resolution. Without a Key and a Status column nothing is checked, and the page names the headings it found. A column that is missing switches off only the checks that need it, and the page says which.
+
+Statuses are sorted by name into three groups: done (Done, Closed, Resolved, Complete, Cancelled, Won't Do, Released), in progress (In Progress, In Review, In Development, In Test, Blocked and similar) and waiting (everything else, such as To Do and Backlog). Seven findings, each with a weight so the worst issue comes first (no owner 4; stale and no resolution 3; a resolution on open work, a missing field, impossible dates and a repeated key 2; then by key):
+
+- **No owner:** in progress with an empty Assignee. A to-do or done issue with nobody assigned is normal and is not flagged.
+- **Stale:** in progress and last updated more days before the as-of date than the limit (14 by default). Exactly the limit passes.
+- **No resolution:** done with an empty Resolution. **Resolution on open work:** not done, but a Resolution is filled in.
+- **Missing field:** an empty cell in a column named in the required list (Priority and Type by default). A name with no column is said once for the page.
+- **Dates:** updated before created, or a date that cannot be read. Dates are 2026-12-28 (with or without a time) or 28/Dec/26 (the Jira export style).
+- **Repeated key:** the same key on more than one row, without regard to capitals; each row names the lines.
+
+Today is never read from the clock. It is the as-of date you give, or the newest date in the export, so the same export always gives the same report. Limits: 2,000 issues and a 2 MB file. It reads the exported text only: nothing is fetched from Jira or Linear, and nothing is changed.
+
+## How Sort-Option Comparison Decides
+
+One line for each sort order, `sort order | shown | clicked` (lines for the same order are added up), or one line for each rating, `sort order | rating`. Exactly two sort orders are compared: the first one listed is A and the second is B, and the gap is B minus A.
+
+**Clicks** use the two-group z-test for proportions: the gap between the click rates is divided by how much a gap would wobble by chance if the two orders were equal (the pooled standard error). The chance of a gap at least that big is read from the normal curve (two-sided). The 95% range for the gap uses each order's own spread. **Ratings** use the same test on the averages, with each group's own variance (Welch's form).
+
+The answer has three outcomes. A chance under 0.05 is **bigger than noise**. Anything else is **could be noise**, and for clicks the page says how many views each order would need for a gap this size to stand out (the usual rule of thumb with an 80 in 100 chance of seeing it). **Too little data** wins over both: each order needs at least 100 views, 10 clicks and 10 views without a click, or at least 30 ratings, because the normal curve is a poor guide for fewer. The tests check the z and the chance against hand-worked numbers and the normal curve at 1.96 and 2.576.
+
+Limits: 2,000 ratings for each order. It cannot say why one order did better, cannot fix groups that were different kinds of people or seen at different times, and a "bigger than noise" answer about a tiny gap may still be too small to matter.
+
+## How Shadow-Mode Comparator Decides
+
+Each line is `request id | result`, split at the first bar (a tab, or a comma when there is no bar, also works), so a result may hold bars. A first line that starts with Request is a heading. A line with no separator, no id or no result is named and skipped. The same id twice keeps the first line and says so. Requests are matched by id, so the order of the lines does not matter.
+
+A request both versions answered is the same when the results are the same text (or the same number, so $1,200.00 and 1200 match). Otherwise it is one of four kinds, worst first: **changed result**; **number moved** (both results are numbers and they differ by more than the tolerance; the page shows the move and its percent of the old number); **missing from the new version**; **only in the new version**; and **formatting only** (the same words apart from capitals, spaces or punctuation at the ends). The tolerance is a percent of the old number (0 by default); numbers within it count as matching, and the page says how many did. A change that happened more than once (approved to declined, three times) is counted as a pattern, up to five.
+
+Only differing requests are listed, up to 100 for each kind (the counts stay complete and the page says how many are not shown); the Markdown lists 50 for each kind. Limits: 5,000 requests for each version and a 2 MB file. It compares what was pasted and cannot say which version is right.
 
 ## Parked Apps
 
