@@ -29,6 +29,12 @@ import ShardBalancer from './apps/shard-balancer/App.jsx';
 import { META as shardMeta } from './apps/shard-balancer/logic.mjs';
 import TestDiagram from './apps/test-diagram/App.jsx';
 import { META as diagramMeta } from './apps/test-diagram/logic.mjs';
+import WorkflowHygiene from './apps/workflow-hygiene/App.jsx';
+import { META as hygieneMeta } from './apps/workflow-hygiene/logic.mjs';
+import SortComparison from './apps/sort-comparison/App.jsx';
+import { META as sortMeta } from './apps/sort-comparison/logic.mjs';
+import ShadowComparator from './apps/shadow-comparator/App.jsx';
+import { META as shadowMeta } from './apps/shadow-comparator/logic.mjs';
 
 export const HUB = 'Workbench';
 export const NOTE = 'Built with Claude and reviewed by me using mock examples; nothing you enter leaves this device. Small tools paired with my training, enablement, and QA work, each backed by rule tests.';
@@ -142,6 +148,9 @@ const APPS = [
   { section: 'ops', meta: slotMeta, Comp: SlotAudit, menu: 'Image and Icon Slot Audit', blurb: 'Check image and icon slots for labels, size, shape, repeats and use.', chips: ['Slots', 'Rules', 'Worst first'], out: 'Exports', outValue: '.md' },
   { section: 'release', meta: shardMeta, Comp: ShardBalancer, menu: 'Duration-Balanced Shards', blurb: 'Split tests into shards that finish together and see the time saved.', chips: ['Durations', 'Shards', 'Saved'], out: 'Exports', outValue: '.md' },
   { section: 'release', meta: diagramMeta, Comp: TestDiagram, menu: 'Tests as Diagrams', blurb: 'Draw test steps or titles as a flow diagram with a text version.', chips: ['Steps', 'Diagram', 'Mermaid'], out: 'Exports', outValue: '.svg + .md' },
+  { section: 'ops', meta: hygieneMeta, Comp: WorkflowHygiene, menu: 'Workflow Hygiene Check', blurb: 'Find issues with no owner, stale work or a missing resolution.', chips: ['Export', 'Seven checks', 'Worst first'], out: 'Exports', outValue: '.md' },
+  { section: 'ops', meta: sortMeta, Comp: SortComparison, menu: 'Sort-Option Comparison', blurb: 'Did one sort order really do better, or is it noise?', chips: ['Clicks', 'Ratings', 'Noise check'], out: 'Exports', outValue: '.md' },
+  { section: 'release', meta: shadowMeta, Comp: ShadowComparator, menu: 'Shadow-Mode Comparator', blurb: 'Compare a new version with the old and see only the differences.', chips: ['Two lists', 'Differences', 'By kind'], out: 'Exports', outValue: '.md' },
   { section: 'release', meta: gateMeta, Comp: Gate, menu: 'Release Gate', blurb: 'Check smoke, contract, and a11y for a release call.', chips: ['Smoke', 'Contract', 'a11y'], verdict: 'GO', out: 'Verdict', outValue: 'GO / NO-GO' },
   { section: 'release', meta: triageMeta, Comp: Triage, menu: 'Release Triage', blurb: 'Paste a changelog to draft a triage brief.', chips: ['Markdown', 'Prompt'], out: 'Exports', outValue: '.md + prompt' },
   { section: 'release', meta: planMeta, Comp: TestPlan, menu: 'Release Test Plan', blurb: 'Paste release notes to get a regression checklist.', chips: ['Notes', 'Areas', 'Checks'], out: 'Exports', outValue: '.md' },
@@ -149,9 +158,9 @@ const APPS = [
 
 // The three groups, in the order they show in the left list and on the hub. The pill says where the work comes from, as on the portfolio.
 const SECTIONS = [
-  { id: 'release', title: 'Release', sub: 'Check a story and a release, brief it, plan its tests, pack the proof, split the shards and draw the tests.', origin: 'Portfolio', order: ['story-readiness', 'release-triage', 'release-gate', 'release-test-plan', 'test-evidence-pack', 'duration-balanced-shards', 'tests-as-diagrams'] },
+  { id: 'release', title: 'Release', sub: 'Check a story and a release, brief it, plan its tests, pack the proof, split the shards, draw the tests and compare versions.', origin: 'Portfolio', order: ['story-readiness', 'release-triage', 'release-gate', 'release-test-plan', 'test-evidence-pack', 'duration-balanced-shards', 'tests-as-diagrams', 'shadow-mode-comparator'] },
   { id: 'support', title: 'Support', sub: 'Route support tickets and find repeated claims.', origin: 'Portfolio', order: ['escalation-router', 'claim-finder'] },
-  { id: 'ops', title: 'Ops & AI', sub: 'Enrich alerts, find missing steps, lint form templates, audit image slots, and compare delivery numbers.', origin: 'Portfolio', order: ['alert-enrichment', 'omitted-steps', 'form-template-linter', 'image-icon-slot-audit', 'delivery-metrics'] },
+  { id: 'ops', title: 'Ops & AI', sub: 'Enrich alerts, find missing steps, lint form templates, audit image slots, check workflow hygiene, compare sort orders, and compare delivery numbers.', origin: 'Portfolio', order: ['alert-enrichment', 'omitted-steps', 'form-template-linter', 'image-icon-slot-audit', 'workflow-hygiene-check', 'sort-option-comparison', 'delivery-metrics'] },
 ].map((g) => ({ ...g, apps: APPS.filter((a) => a.section === g.id).sort((a, b) => g.order.indexOf(a.meta.slug) - g.order.indexOf(b.meta.slug)) }));
 
 // Routes of parked apps show a calm page instead of a blank one or an error.

@@ -14,7 +14,7 @@ const sources = fs.readdirSync(APPS, { withFileTypes: true }).filter((e) => e.is
 });
 
 test('there is a Based on link for every tool that has one', () => {
-  expect(sources.length).toBeGreaterThanOrEqual(14);
+  expect(sources.length).toBeGreaterThanOrEqual(17);
 });
 
 for (const s of sources) {
