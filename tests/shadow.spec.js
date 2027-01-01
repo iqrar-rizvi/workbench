@@ -37,6 +37,12 @@ test('SM-10 the same text is the same; text that differs only by capitals, space
   expect(classify('"ok"', 'OK  ')).toEqual({ kind: 'format' });
   expect(classify('approved', 'declined')).toEqual({ kind: 'changed' });
   expect(classify('approved', 'not approved')).toEqual({ kind: 'changed' });
+  // Other scripts and symbols are compared as they are: two different results are never filed as formatting only.
+  expect(classify('\u627f\u8a8d', '\u5374\u4e0b')).toEqual({ kind: 'changed' });
+  expect(classify('\u041e\u0434\u043e\u0431\u0440\u0435\u043d\u043e', '\u041e\u0442\u043a\u0430\u0437')).toEqual({ kind: 'changed' });
+  expect(classify('+', '-')).toEqual({ kind: 'changed' });
+  expect(classify('N/A', '?')).toEqual({ kind: 'changed' });
+  expect(classify('\u00c9t\u00e9', '\u00e9t\u00e9')).toEqual({ kind: 'format' });
 });
 test('SM-11 two numbers that differ are a number that moved, with the move and the percent, and a dollar sign, a comma or a trailing zero alone is not a difference', () => {
   expect(classify('8.00', '8.40')).toEqual({ kind: 'number', note: '+0.4 (+5%)' });
@@ -44,6 +50,9 @@ test('SM-11 two numbers that differ are a number that moved, with the move and t
   expect(classify('0', '0.5')).toEqual({ kind: 'number', note: '+0.5' });
   expect(classify('$1,200.00', '1200')).toEqual({ kind: 'same', tolerated: false });
   expect(classify('12', 'twelve')).toEqual({ kind: 'changed' });
+  // A comma is a thousands separator only: 12,50 is text, not 1250.
+  expect(classify('12.50', '12,50')).toEqual({ kind: 'changed' });
+  expect(classify('1,200', '1200')).toEqual({ kind: 'same', tolerated: false });
 });
 test('SM-12 the tolerance counts a move of that percent of the old number, or less, as matching; one hundredth over is a difference', () => {
   expect(classify('8.00', '8.40', 5)).toEqual({ kind: 'same', tolerated: true });
@@ -117,6 +126,11 @@ test('SM-27 one list empty, both empty and a skipped line are said; too many req
   const many = Array.from({ length: 4 }, (_, i) => `R${i} | a`).join('\n');
   expect(compare(many, many, '0', { ...LIMITS, requests: 3 }).issues).toEqual(['Only the first 3 requests of the old version were used.', 'Only the first 3 requests of the new version were used.']);
   expect(compare('Q-1 | a\nQ-1 | b', 'Q-1 | a').issues).toEqual(['Old version: the request Q-1 appears more than once; only the first line of each was used.']);
+});
+test('SM-27b a list cut at the limit is matched against the whole other list, so a request both versions answered is never reported as missing or extra', () => {
+  const a = ['A', 'B', 'C', 'D', 'E'].map((id) => `${id} | 1`).join('\n'), b = ['E', 'D', 'C', 'B', 'A'].map((id) => `${id} | 1`).join('\n');
+  const r = compare(a, b, '0', { ...LIMITS, requests: 3 });
+  expect(r.counts).toMatchObject({ compared: 3, same: 3, missing: 0, extra: 0 });
 });
 test('SM-28 the markdown has the summary, each kind with its count, the common changes, and a line for each request', () => {
   const md = compare(EXAMPLES[0].old, EXAMPLES[0].next).markdown;

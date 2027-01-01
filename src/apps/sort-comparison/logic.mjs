@@ -30,7 +30,8 @@ function erfc(x) {
 export const twoSidedP = (z) => (Number.isFinite(z) ? Math.min(1, erfc(Math.abs(z) / Math.SQRT2)) : 0);
 
 export const pct = (x) => `${(x * 100).toFixed(1)}%`;
-export const pText = (p) => (p < 0.001 ? 'under 0.001' : p.toFixed(3));
+// Below 0.05 it rounds down, so a gap called bigger than noise never shows as 0.050.
+export const pText = (p) => (p < 0.001 ? 'under 0.001' : p < ALPHA ? (Math.floor(p * 1000) / 1000).toFixed(3) : p.toFixed(3));
 
 // Clicks: one line for each option (and day), "option | shown | clicked". Lines for the same option are added up.
 export function parseClicks(text) {

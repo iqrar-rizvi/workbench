@@ -29,7 +29,8 @@ export default function WorkflowHygiene() {
     e.target.value = '';
     if (!f) return;
     if (f.size > LIMITS.bytes) { setNote(`${f.name} is larger than ${LIMITS.bytes / 1_000_000} MB, which is more than an issue export should be.`); return; }
-    keep(s); setNote(`Loaded ${f.name}.`); setS({ ...s, csv: await f.text() });
+    const text = await f.text();
+    keep(s); setNote(`Loaded ${f.name}.`); setS((cur) => ({ ...cur, csv: text }));
   };
   const ready = r.state === 'ready';
   return (
@@ -59,7 +60,7 @@ export default function WorkflowHygiene() {
             </div>
             <div className="field">
               <label htmlFor="asof">As-of date (optional)</label>
-              <p className="hint" id="asof-h">Leave it empty to use the newest date in the export. Write it like 2026-12-30.</p>
+              <p className="hint" id="asof-h">Leave it empty to use the newest date in the export{r.asOfText ? ` (${r.asOfText} now)` : ''}. Write it like 2026-12-30.</p>
               <input id="asof" type="text" aria-describedby="asof-h" value={String(s.asOf ?? '')} onChange={(e) => setS({ ...s, asOf: e.target.value })} />
             </div>
             <div className="field">

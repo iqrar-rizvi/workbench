@@ -28,8 +28,10 @@ test('WH-03 dates: 2026-12-28 with or without a time, and 28/Dec/26 or 28/Dec/20
   for (const bad of ['', 'soon', '2026-02-30', '2026-13-01', '31/Foo/26', '12/28/2026']) expect(parseDate(bad), bad).toBeNull();
 });
 test('WH-04 columns are found by name in any case, with the usual alternatives, and the issues are read from the rows below the heading', () => {
-  const r = readIssues('Issue key,TITLE,Issue Type,Status,Owner,priority,Created,Last Updated,Resolved\nA-1,Fix,Bug,Done,Me,High,2026-12-01,2026-12-02,Done');
+  const r = readIssues('Issue key,TITLE,Issue Type,Status,Owner,priority,Created,Last Updated,Resolution\nA-1,Fix,Bug,Done,Me,High,2026-12-01,2026-12-02,Done');
   expect(r.columns).toEqual({ key: 0, summary: 1, type: 2, status: 3, assignee: 4, priority: 5, created: 6, updated: 7, resolution: 8 });
+  // A Jira Resolved column is a date, not a resolution, so it is not read as one.
+  expect(readIssues('Key,Status,Resolved\nA-1,Done,2026-12-01').columns.resolution).toBeUndefined();
   expect(r.issues[0]).toMatchObject({ key: 'A-1', summary: 'Fix', assignee: 'Me', line: 2 });
 });
 test('WH-05 statuses sort into done, active or waiting by name, in any case, and an unknown status counts as waiting', () => {
@@ -106,6 +108,7 @@ test('WH-20 the worked examples give exactly the written results', () => {
 test('WH-21 with no as-of date the newest date in the export is today, and a date you give wins; one that cannot be read is said', () => {
   const csv = `${HEAD}\nA-1,Fix it,Bug,In Progress,Priya,High,2026-12-01,2026-12-20,`;
   expect(check(csv).asOf).toBe(parseDate('2026-12-20'));
+  expect(check(csv).asOfText).toBe('2026-12-20');
   expect(check(csv).counts.flagged).toBe(0);
   expect(check(csv, { asOf: '2027-01-15' }).counts.flagged).toBe(1);
   const bad = check(csv, { asOf: 'soon' });
@@ -160,6 +163,7 @@ test.describe('the Workflow Hygiene Check screen', () => {
     await expect(page.getByTestId('hygiene-card')).toHaveCount(10);
     await expect(page.getByTestId('hygiene-card').first()).toContainText('HD-102');
     await expect(page.getByTestId('hygiene-clean')).toHaveText('Clean: HD-101, HD-105');
+    await expect(page.locator('#asof-h')).toContainText('(2026-12-30 now)');
   });
   test('WH-41 each check has a count, and each finding says what is wrong in words with a mark hidden from screen readers', async ({ page }) => {
     await expect(page.getByTestId('hygiene-counts').locator('li')).toHaveCount(7);

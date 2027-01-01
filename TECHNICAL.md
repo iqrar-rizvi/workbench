@@ -176,7 +176,7 @@ The picture is built by `logic.mjs` as an SVG string with no library: text is wr
 
 ## How Workflow Hygiene Check Decides
 
-The export is read as CSV (quoted cells, doubled quotes, and commas or line breaks inside quotes all work; a tab-separated paste from a spreadsheet works too). The first row is the heading row. Columns are found by name in any case: Key (or Issue key), Status, and then Summary (Title), Type (Issue Type), Assignee (Owner), Priority, Created, Updated (Last Updated) and Resolution (Resolved). Without a Key and a Status column nothing is checked, and the page names the headings it found. A column that is missing switches off only the checks that need it, and the page says which.
+The export is read as CSV (quoted cells, doubled quotes, and commas or line breaks inside quotes all work; a tab-separated paste from a spreadsheet works too). The first row is the heading row. Columns are found by name in any case: Key (or Issue key), Status, and then Summary (Title), Type (Issue Type), Assignee (Owner), Priority, Created, Updated (Last Updated) and Resolution. Without a Key and a Status column nothing is checked, and the page names the headings it found. A column that is missing switches off only the checks that need it, and the page says which.
 
 Statuses are sorted by name into three groups: done (Done, Closed, Resolved, Complete, Cancelled, Won't Do, Released), in progress (In Progress, In Review, In Development, In Test, Blocked and similar) and waiting (everything else, such as To Do and Backlog). Seven findings, each with a weight so the worst issue comes first (no owner 4; stale and no resolution 3; a resolution on open work, a missing field, impossible dates and a repeated key 2; then by key):
 

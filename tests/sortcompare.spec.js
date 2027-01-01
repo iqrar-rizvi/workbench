@@ -75,7 +75,10 @@ test('SO-14 a very small chance says less than 1 time in 1,000, and pText shows 
   expect(r.verdict).toBe('real');
   expect(r.answer).toContain('less than 1 time in 1,000');
   expect(pText(r.p)).toBe('under 0.001');
-  expect(pText(0.0316)).toBe('0.032');
+  expect(pText(0.0316)).toBe('0.031');
+  expect(pText(0.04996)).toBe('0.049');
+  expect(pText(0.0501)).toBe('0.050');
+  expect(pText(0.432)).toBe('0.432');
   expect(pct(0.1304)).toBe('13.0%');
 });
 test('SO-15 too little data is said instead of a verdict: under 100 views, under 10 clicks or under 10 views without a click in either option', () => {

@@ -28,7 +28,8 @@ export default function ShadowComparator() {
     e.target.value = '';
     if (!f) return;
     if (f.size > LIMITS.bytes) { setNote(`${f.name} is larger than ${LIMITS.bytes / 1_000_000} MB, which is more than a result list should be.`); return; }
-    keep(s); setNote(`Loaded ${f.name} as the ${label} results.`); setS({ ...s, [key]: await f.text() });
+    const text = await f.text();
+    keep(s); setNote(`Loaded ${f.name} as the ${label} results.`); setS((cur) => ({ ...cur, [key]: text }));
   };
   const ready = r.state === 'ready';
   return (

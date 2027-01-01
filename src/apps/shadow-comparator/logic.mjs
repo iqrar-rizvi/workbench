@@ -26,8 +26,10 @@ export const KINDS = [
 
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const cut = (s, n = LIMITS.cell) => { const t = clean(s); return t.length > n ? `${t.slice(0, n - 1)}\u2026` : t; };
-const asNumber = (t) => { const x = clean(t).replace(/^[$\u20ac\u00a3]/, '').replace(/,/g, ''); return /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : null; };
-const loose = (t) => clean(t).toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+// A number is digits with an optional decimal part; a comma counts only as a thousands separator (1,200.50), so 12,50 is text, not 1250.
+const asNumber = (t) => { const x = clean(t).replace(/^[$\u20ac\u00a3]/, ''); return /^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(x) ? Number(x.replace(/,/g, '')) : null; };
+// Ignores capitals, spaces and punctuation at the ends only. Letters of any script count, so two different results in Japanese or Russian are never equal.
+const loose = (t) => clean(t).toLowerCase().replace(/^[\s\p{P}\p{S}]+|[\s\p{P}\p{S}]+$/gu, '');
 
 // One request on each line: "request id | result". A tab works, and so does a comma when there is no bar.
 // A first line that starts with Request is a heading and is skipped. A line with no id or no result is named and skipped.
@@ -65,7 +67,7 @@ export function classify(oldResult, newResult, tolerance = 0) {
     const percent = a === 0 ? null : (move / Math.abs(a)) * 100;
     return { kind: 'number', note: `${signed(move)}${percent === null ? '' : ` (${signed(percent, 1)}%)`}` };
   }
-  if (loose(oldResult) === loose(newResult)) return { kind: 'format' };
+  if (loose(oldResult) === loose(newResult) && loose(oldResult) !== '') return { kind: 'format' };
   return { kind: 'changed' };
 }
 const signed = (x, d = 2) => `${x > 0 ? '+' : x < 0 ? '\u2212' : ''}${Number(Math.abs(x).toFixed(d))}`;
@@ -90,7 +92,8 @@ export function compare(oldText, newText, toleranceText = DEFAULT_TOLERANCE, lim
   let oldIds = o.order, newIds = n.order;
   if (oldIds.length > limits.requests) { issues.push(`Only the first ${limits.requests} requests of the old version were used.`); oldIds = oldIds.slice(0, limits.requests); }
   if (newIds.length > limits.requests) { issues.push(`Only the first ${limits.requests} requests of the new version were used.`); newIds = newIds.slice(0, limits.requests); }
-  const inNew = new Set(newIds), inOld = new Set(oldIds);
+  // Requests are matched against the whole other list, so a list cut at the limit never turns an answered request into a missing one.
+  const inNew = new Set(n.order), inOld = new Set(o.order);
   const found = Object.fromEntries(KINDS.map(([k]) => [k, []]));
   let same = 0, tolerated = 0, compared = 0;
   for (const id of oldIds) {

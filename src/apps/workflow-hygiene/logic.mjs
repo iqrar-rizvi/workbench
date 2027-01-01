@@ -45,7 +45,7 @@ const COLUMNS = {
   priority: ['priority'],
   created: ['created', 'created date', 'date created'],
   updated: ['updated', 'last updated', 'modified', 'date updated'],
-  resolution: ['resolution', 'resolved'],
+  resolution: ['resolution'], // a Resolved column holds a date in a Jira export, not a resolution, so it is not read as one
 };
 
 // A CSV reader: quoted cells, doubled quotes, commas and line breaks inside quotes. A tab-separated paste works too.
@@ -187,7 +187,7 @@ export function check(textIn, opts = {}, limits = LIMITS) {
   const flagged = items.filter((s) => s.findings.length).length;
   const counts = { issues: items.length, clean: items.length - flagged, flagged, findings: items.reduce((n, s) => n + s.findings.length, 0) };
   const byCheck = Object.fromEntries(CHECKS.map(([id]) => [id, items.filter((s) => s.findings.some((f) => f.id === id)).length]));
-  return { state: 'ready', issues, items, counts, byCheck, asOf, staleDays, markdown: toMarkdown(items, counts, byCheck, asOf, staleDays) };
+  return { state: 'ready', issues, items, counts, byCheck, asOf, asOfText: asOf === null ? '' : dayText(asOf), staleDays, markdown: toMarkdown(items, counts, byCheck, asOf, staleDays) };
 }
 
 function toMarkdown(items, counts, byCheck, asOf, staleDays) {
